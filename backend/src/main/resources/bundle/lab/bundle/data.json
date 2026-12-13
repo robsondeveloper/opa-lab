@@ -1,0 +1,11 @@
+{
+  "parametros": {
+    "frete_gratis_acima": 200,
+    "desconto_vip": 10,
+    "desconto_cupom": 5,
+    "cupons": ["BEMVINDO"],
+    "limite_pedido": 5000
+  },
+  "estoque": { "camiseta": 30, "caneca": 0, "bone": 5 },
+  "departamentos": { "ana": "gerencia", "bruno": "vendas" }
+}

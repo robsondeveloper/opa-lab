@@ -1,0 +1,21 @@
+model
+  schema 1.1
+
+# Pessoas da loja
+type user
+
+# Pastas: o que vale para a pasta vale para o que está dentro dela (herança pelo "parent")
+type folder
+  relations
+    define parent: [folder]
+    define owner: [user]
+    define editor: [user] or owner or editor from parent
+    define viewer: [user] or editor or viewer from parent
+
+# Documentos: dono, editores e leitores diretos, mais o que vier da pasta
+type document
+  relations
+    define parent: [folder]
+    define owner: [user]
+    define editor: [user] or owner or editor from parent
+    define viewer: [user] or editor or viewer from parent

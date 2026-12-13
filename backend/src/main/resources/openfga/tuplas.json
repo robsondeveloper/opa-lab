@@ -1,0 +1,9 @@
+[
+  { "user": "user:ana", "relation": "owner", "object": "folder:loja" },
+  { "user": "folder:loja", "relation": "parent", "object": "folder:financeiro" },
+  { "user": "folder:financeiro", "relation": "parent", "object": "document:balanco" },
+  { "user": "folder:loja", "relation": "parent", "object": "document:relatorio" },
+  { "user": "user:bruno", "relation": "editor", "object": "document:relatorio" },
+  { "user": "folder:loja", "relation": "parent", "object": "document:catalogo" },
+  { "user": "user:carla", "relation": "viewer", "object": "document:catalogo" }
+]

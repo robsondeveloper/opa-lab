@@ -1,0 +1,15 @@
+{
+  "departamentos": { "ana": "gerencia", "bruno": "vendas" },
+  "horario": { "inicio": 8, "fim": 18 },
+  "pedidos": {
+    "101": { "dono": "carla", "departamento": "vendas", "valor": 250.0, "status": "pago" },
+    "102": { "dono": "carla", "departamento": "suporte", "valor": 89.9, "status": "enviado" },
+    "103": { "dono": "diego", "departamento": "vendas", "valor": 1200.0, "status": "pago" },
+    "104": { "dono": "elisa", "departamento": "financeiro", "valor": 430.0, "status": "aberto" },
+    "105": { "dono": "bruno", "departamento": "suporte", "valor": 75.5, "status": "pago" },
+    "106": { "dono": "diego", "departamento": "financeiro", "valor": 980.0, "status": "cancelado" },
+    "107": { "dono": "carla", "departamento": "vendas", "valor": 42.0, "status": "aberto" },
+    "108": { "dono": "elisa", "departamento": "vendas", "valor": 310.0, "status": "enviado" }
+  },
+  "log": { "mascarar": false }
+}
