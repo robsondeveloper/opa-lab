@@ -1,0 +1,213 @@
+<app-pagina-cabecalho tipo="bundle" caminho="/v1/opa/bundles/lab.tar.gz" titulo="Bundles e distribuição">
+  <p>
+    Um <strong>bundle</strong> é um <code>.tar.gz</code> com políticas, dados e um <code>.manifest</code> (revisão
+    e raízes). O backend faz o papel de servidor de bundles: monta e <strong>assina</strong> a revisão com
+    <code>opa build</code>, e o OPA a busca a cada 10–20 s, confere a assinatura, compila e só então ativa.
+  </p>
+</app-pagina-cabecalho>
+
+<div class="grade-pagina">
+  <div class="lab">
+    <div class="callout">
+      <strong>Experimente</strong>
+      <ol>
+        <li>
+          Edite <code>loja.rego</code> (por exemplo, troque o desconto VIP em <code>data.json</code>) e publique: a
+          revisão ativa muda em até 20 s, e o terminal mostra o OPA baixando.
+        </li>
+        <li>
+          Introduza um erro de sintaxe e tente <em>Publicar</em>: o <code>opa build</code> recusa antes. Use
+          <em>Publicar sem compilar</em>: o OPA baixa, recusa, reporta o erro e mantém a revisão anterior.
+        </li>
+        <li>
+          Restaure os arquivos e use <em>Publicar adulterado</em> (alterado depois da assinatura): o OPA recusa
+          com <code>digest mismatch</code>.
+        </li>
+      </ol>
+      <p class="observe">
+        <strong>Observe:</strong> o OPA nunca fica sem política. A revisão ruim é recusada e a boa continua
+        valendo; o status diz o porquê.
+      </p>
+    </div>
+
+    <section class="painel" aria-labelledby="titulo-revisoes">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-revisoes">Publicada × ativa</h2>
+        <button type="button" class="botao botao--mini" (click)="carregar()">Atualizar</button>
+      </div>
+      @if (estado(); as e) {
+        <dl class="metricas">
+          <div>
+            <dt>Publicada pelo backend</dt>
+            <dd class="mono">{{ e.revisaoPublicada ?? '—' }}</dd>
+          </div>
+          <div>
+            <dt>Ativa no OPA</dt>
+            <dd class="mono">{{ e.revisaoAtiva ?? '—' }}</dd>
+          </div>
+          <div>
+            <dt>Consultas do OPA</dt>
+            <dd>{{ e.consultasDoOpa }}</dd>
+          </div>
+          <div>
+            <dt>Última ativação</dt>
+            <dd>{{ formatarData(e.status?.ultimaAtivacao) }}</dd>
+          </div>
+        </dl>
+        <p aria-live="polite">
+          @if (aguardando()) {
+            <span class="badge badge--alerta">esperando o OPA buscar a revisão {{ e.revisaoPublicada }}…</span>
+          } @else if (ativaIgualPublicada()) {
+            <span class="badge badge--ok">o OPA está com a revisão publicada</span>
+          } @else {
+            <span class="badge badge--perigo">o OPA está com outra revisão</span>
+          }
+        </p>
+        @if (e.status?.erros?.length) {
+          <div class="erro-msg" role="alert">
+            <strong>O OPA recusou a última revisão que baixou:</strong>
+            <ul>
+              @for (erroBundle of e.status?.erros; track $index) {
+                <li><code>{{ erroBundle.codigo }}</code> {{ erroBundle.mensagem }}</li>
+              }
+            </ul>
+          </div>
+        }
+        @if (eventos.ultimoBundle(); as ev) {
+          <p class="painel__nota">Último download: {{ ev.resumo }} ({{ formatarData(ev.quando) }})</p>
+        }
+        @if (e.manifesto; as m) {
+          <p class="painel__nota">
+            .manifest: revisão <code>{{ m.revision }}</code>, raízes <code>{{ m.roots.join(', ') }}</code>
+          </p>
+        }
+      } @else {
+        <p class="vazio">Lendo o estado do bundle…</p>
+      }
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-espaco">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-espaco">Espaço de trabalho</h2>
+        <label class="campo-inline">
+          <span>Arquivo</span>
+          <select [value]="selecionado()" (change)="selecionar(texto($event))">
+            @for (a of estado()?.arquivos ?? []; track a.caminho) {
+              <option [value]="a.caminho">{{ a.caminho }}{{ a.modificado ? ' (modificado)' : '' }}</option>
+            }
+          </select>
+        </label>
+      </div>
+      <label class="campo">
+        <span>Conteúdo de {{ selecionado() }}</span>
+        <textarea class="textarea-mono" rows="18" spellcheck="false" [value]="conteudo()" (input)="conteudo.set(texto($event))"></textarea>
+      </label>
+      <div class="acoes acoes--rodape">
+        <button type="button" class="botao" (click)="salvar()" [disabled]="ocupado() || !alterado()">Salvar</button>
+        <button type="button" class="botao botao--primario" (click)="publicar('NORMAL')" [disabled]="ocupado()">Publicar</button>
+        <button type="button" class="botao botao--perigo" (click)="publicar('SEM_COMPILAR')" [disabled]="ocupado()">Publicar sem compilar</button>
+        <button type="button" class="botao botao--perigo" (click)="publicar('ADULTERADO')" [disabled]="ocupado()">Publicar adulterado</button>
+        <button type="button" class="botao botao--fantasma" (click)="restaurar()" [disabled]="ocupado()">Restaurar os arquivos</button>
+      </div>
+
+      <div class="mensagens" aria-live="polite">
+        @if (erro(); as mensagem) {
+          <pre class="erro-msg bloco-codigo" role="alert" tabindex="0">{{ mensagem }}</pre>
+        }
+        @if (aviso(); as mensagem) {
+          <p class="ok-msg">{{ mensagem }}</p>
+        }
+      </div>
+
+      @if (estado()?.publicacoes?.length) {
+        <h3 class="subtitulo">Revisões publicadas</h3>
+        <div class="rolagem-x">
+          <table class="tabela tabela--compacta">
+            <thead>
+              <tr>
+                <th scope="col">Revisão</th>
+                <th scope="col">Modo</th>
+                <th scope="col">Quando</th>
+                <th scope="col">Tamanho</th>
+                <th scope="col">Arquivos no .tar.gz</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of estado()?.publicacoes; track p.revisao) {
+                <tr>
+                  <td class="mono">
+                    {{ p.revisao }}
+                    @if (p.revisao === estado()?.revisaoAtiva) {
+                      <span class="badge badge--ok">ativa</span>
+                    }
+                  </td>
+                  <td>{{ rotuloModo[p.modo] }}</td>
+                  <td>{{ formatarData(p.quando) }}</td>
+                  <td>{{ p.tamanhoBytes }} B</td>
+                  <td><code>{{ p.arquivos.join(' ') }}</code></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-avaliar">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-avaliar">Qual revisão decidiu?</h2>
+      </div>
+      <label class="campo">
+        <span>Input para data.lab.bundle.loja.resumo</span>
+        <textarea class="textarea-mono" rows="7" spellcheck="false" [value]="input()" (input)="input.set(texto($event))"></textarea>
+      </label>
+      <div class="acoes acoes--rodape">
+        <button type="button" class="botao botao--primario" (click)="avaliar()" [disabled]="ocupado()">Avaliar com provenance</button>
+      </div>
+      @if (avaliacao(); as a) {
+        <div class="resultado" aria-live="polite">
+          <span class="resultado__rotulo">Decidido pela revisão <code>{{ a.revisao ?? '—' }}</code></span>
+          <pre class="bloco-codigo" tabindex="0">{{ formatarJson(a.resultado) }}</pre>
+        </div>
+      }
+    </section>
+  </div>
+
+  <aside class="conceito" aria-labelledby="conceito-bundles">
+    <h2 id="conceito-bundles">Conceito</h2>
+
+    <h3>Puxar, não empurrar</h3>
+    <p>
+      O OPA <strong>busca</strong> o bundle (polling de 10 a 20 s, ou long polling). Com
+      <code>If-None-Match</code> igual ao <code>ETag</code>, o servidor responde <code>304</code> e nada é
+      baixado. Mil OPAs buscam do mesmo servidor (ou de um bucket S3/OCI) sem que ele saiba quem são.
+    </p>
+
+    <h3>Ativação atômica</h3>
+    <p>
+      A revisão nova só substitui a antiga se baixar, conferir a assinatura e compilar inteira. Qualquer falha
+      mantém a anterior e vai para o <code>/v1/status</code> (e para o plugin de status, que o backend recebe).
+    </p>
+
+    <h3>Assinatura</h3>
+    <p>
+      <code>opa build --signing-key</code> grava em <code>.signatures.json</code> um JWT com o hash de cada arquivo.
+      O OPA confere com a chave pública da configuração (<code>keys.lab-bundle</code>). Mudar um byte depois da
+      assinatura dá <code>digest mismatch</code>.
+    </p>
+
+    <h3>Raízes</h3>
+    <p>
+      <code>roots</code> no <code>.manifest</code> diz que caminhos de <code>data</code> são do bundle. Ninguém mais
+      escreve ali, e dois bundles não podem disputar a mesma raiz.
+    </p>
+
+    <app-tabela-endpoints [endpoints]="endpoints" />
+
+    <div class="callout callout--cuidado">
+      <strong>Cuidado</strong>
+      O par de chaves de assinatura do lab é fixo e versionado no repositório: só para estudo. Em produção a
+      chave privada fica no pipeline de CI (ou num KMS/OpenBao) e o servidor de bundles exige autenticação.
+    </div>
+  </aside>
+</div>

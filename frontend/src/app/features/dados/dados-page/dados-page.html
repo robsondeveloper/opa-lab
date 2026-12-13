@@ -1,0 +1,158 @@
+<app-pagina-cabecalho tipo="dados" caminho="data.lab.dados" titulo="Dados externos">
+  <p>
+    A política precisa de dados que mudam: o departamento de cada pessoa, os donos dos pedidos. Há três jeitos
+    de levá-los ao OPA: <strong>push</strong> pela API REST, <strong>dentro do bundle</strong> ou
+    <strong>http.send</strong> na hora da decisão. A mesma pergunta ("qual o departamento de bruno?") é feita
+    pelas quatro fontes ao mesmo tempo.
+  </p>
+</app-pagina-cabecalho>
+
+<div class="grade-pagina">
+  <div class="lab">
+    <div class="callout">
+      <strong>Experimente</strong>
+      <ol>
+        <li>Mude o departamento de <code>bruno</code> pela API: push e http.send mudam na hora; o cache e o bundle, não.</li>
+        <li>Clique em <em>Mudar no bundle e publicar</em>: a fonte bundle só muda quando o OPA ativa a revisão nova (até 20 s).</li>
+        <li>Compare a latência da avaliação com <code>http.send</code> sem cache (~80 ms) e com as outras fontes (microssegundos).</li>
+      </ol>
+      <p class="observe">
+        <strong>Observe:</strong> cada forma tem um custo: frescor × latência × disponibilidade. A tabela do
+        Conceito compara as três.
+      </p>
+    </div>
+
+    <section class="painel" aria-labelledby="titulo-mudar">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-mudar">Mudar um departamento</h2>
+      </div>
+      <div class="formulario">
+        <label class="campo">
+          <span>Usuário</span>
+          <select [value]="usuario()" (change)="usuario.set(texto($event))">
+            <option value="ana">ana</option>
+            <option value="bruno">bruno</option>
+          </select>
+        </label>
+        <label class="campo">
+          <span>Novo departamento</span>
+          <input type="text" class="mono" [value]="departamento()" (input)="departamento.set(texto($event))" />
+        </label>
+        <button type="button" class="botao botao--primario" (click)="alterar()" [disabled]="ocupado()">Mudar pela API (push)</button>
+        <button type="button" class="botao" (click)="mudarNoBundle()" [disabled]="ocupado()">Mudar no bundle e publicar</button>
+        <button type="button" class="botao botao--fantasma" (click)="compararAgora()" [disabled]="ocupado()">Comparar as fontes</button>
+      </div>
+
+      <div class="mensagens" aria-live="polite">
+        @if (erro(); as mensagem) {
+          <p class="erro-msg" role="alert">{{ mensagem }}</p>
+        }
+        @if (aviso(); as mensagem) {
+          <p class="ok-msg">{{ mensagem }}</p>
+        }
+      </div>
+
+      @if (comparacao(); as c) {
+        <div class="resultado" aria-live="polite">
+          <span class="resultado__rotulo">Departamento de {{ c.usuario }}, pelas quatro fontes</span>
+          <div class="rolagem-x">
+            <table class="tabela tabela--compacta">
+              <thead>
+                <tr>
+                  <th scope="col">Fonte</th>
+                  <th scope="col">Regra</th>
+                  <th scope="col">Valor</th>
+                  <th scope="col">Avaliação</th>
+                  <th scope="col">Como funciona</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (f of c.fontes; track f.fonte) {
+                  <tr>
+                    <th scope="row">{{ rotuloFonte[f.fonte] }}</th>
+                    <td><code>{{ f.regra }}</code></td>
+                    <td><strong class="mono">{{ f.valor ?? '—' }}</strong></td>
+                    <td class="mono">{{ formatarDuracao(f.avaliacaoMs) }}</td>
+                    <td>{{ f.descricao }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-documentos">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-documentos">Base documents × virtual documents</h2>
+        <button type="button" class="botao botao--mini" (click)="carregar()">Atualizar</button>
+      </div>
+      @if (dados(); as d) {
+        <p class="painel__nota">
+          <strong>Base</strong>: dados gravados (por push ou bundle). <strong>Virtual</strong>: valores calculados
+          pelas regras, consultados no mesmo caminho <code>data.*</code>. Bundle publicado:
+          <code>{{ d.revisaoBundle ?? '—' }}</code>.
+        </p>
+        <app-visor-json [valor]="d.base" rotulo="data.lab.dados (base, por push)" [aberto]="true" />
+        <app-visor-json [valor]="d.bundle" rotulo="data.lab.bundle (base, pelo bundle; inclui as regras da loja)" />
+        <app-visor-json [valor]="d.virtual" rotulo="data.lab.api (virtual: regras avaliadas sem input)" />
+      } @else {
+        <p class="vazio">Lendo os documentos…</p>
+      }
+    </section>
+  </div>
+
+  <aside class="conceito" aria-labelledby="conceito-dados">
+    <h2 id="conceito-dados">Conceito</h2>
+
+    <h3>Três formas de levar dados ao OPA</h3>
+    <div class="rolagem-x">
+      <table class="tabela tabela--compacta">
+        <thead>
+          <tr>
+            <th scope="col">Forma</th>
+            <th scope="col">Frescor</th>
+            <th scope="col">Latência</th>
+            <th scope="col">Se a fonte cair</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Push (API)</th>
+            <td>na hora em que alguém grava</td>
+            <td>nenhuma (em memória)</td>
+            <td>decide com o último valor; some se o OPA reiniciar</td>
+          </tr>
+          <tr>
+            <th scope="row">Bundle</th>
+            <td>a cada revisão (polling)</td>
+            <td>nenhuma (em memória)</td>
+            <td>mantém a última revisão ativa</td>
+          </tr>
+          <tr>
+            <th scope="row">http.send</th>
+            <td>sempre o valor atual</td>
+            <td>uma ida à rede por decisão</td>
+            <td>a decisão falha ou fica indefinida</td>
+          </tr>
+          <tr>
+            <th scope="row">http.send + cache</th>
+            <td>até a duração do cache</td>
+            <td>só na primeira</td>
+            <td>vale o cache até expirar</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Raízes do bundle</h3>
+    <p>
+      O manifesto do bundle declara <code>roots: ["lab/bundle", "system/log"]</code>: só o bundle escreve ali. Por
+      isso o push grava em <code>data.lab.dados</code>, fora das raízes. Tentar gravar em
+      <code>data.lab.bundle</code> pela API devolve erro (teste no Console).
+    </p>
+
+    <app-tabela-endpoints [endpoints]="endpoints" />
+  </aside>
+</div>

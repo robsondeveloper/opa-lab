@@ -1,0 +1,178 @@
+<app-pagina-cabecalho tipo="rebac" caminho="store lab" titulo="ReBAC com OpenFGA">
+  <p>
+    Em vez de regras, <strong>relações</strong>: "carla é viewer da pasta financeiro", "a pasta financeiro está
+    dentro de loja". O <strong>OpenFGA</strong> (modelo do Google Zanzibar) guarda essas tuplas e responde perguntas
+    seguindo o grafo: quem é dono de uma pasta edita tudo o que está dentro dela.
+  </p>
+</app-pagina-cabecalho>
+
+<div class="grade-pagina">
+  <div class="lab">
+    <div class="callout">
+      <strong>Experimente</strong>
+      <ol>
+        <li>
+          Faça o check <code>user:carla viewer document:balanco</code> (negado). Dê <code>viewer</code> a carla na pasta
+          <code>financeiro</code> e repita: permitido, por herança.
+        </li>
+        <li>Pergunte <code>list-objects</code> para carla e <code>list-users</code> para o documento; use o expand para ver o porquê.</li>
+        <li>Pense na mesma pergunta "quem pode ver?" em Rego (módulo 3): seria preciso percorrer a hierarquia na mão.</li>
+      </ol>
+      <p class="observe">
+        <strong>Observe:</strong> ReBAC brilha em compartilhamento e hierarquias; Rego, em regras com contexto (hora,
+        valor, atributos). Muitos sistemas usam os dois.
+      </p>
+    </div>
+
+    <section class="painel" aria-labelledby="titulo-perguntar">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-perguntar">Perguntar ao OpenFGA</h2>
+        <button type="button" class="botao botao--mini" (click)="darViewerACarla()" [disabled]="ocupado() || temTuplaRoteiro()">
+          Dar viewer a carla em folder:financeiro
+        </button>
+      </div>
+      <div class="formulario">
+        <label class="campo">
+          <span>Usuário</span>
+          <input type="text" class="mono" [value]="user()" (input)="user.set(texto($event))" />
+        </label>
+        <label class="campo">
+          <span>Relação</span>
+          <select [value]="relation()" (change)="relation.set(texto($event))">
+            @for (r of relacoes; track r) {
+              <option [value]="r">{{ r }}</option>
+            }
+          </select>
+        </label>
+        <label class="campo">
+          <span>Objeto</span>
+          <input type="text" class="mono" [value]="object()" (input)="object.set(texto($event))" />
+        </label>
+        <label class="campo campo--curto">
+          <span>Tipo (list-objects)</span>
+          <select [value]="tipo()" (change)="tipo.set(texto($event))">
+            <option value="document">document</option>
+            <option value="folder">folder</option>
+          </select>
+        </label>
+      </div>
+      <div class="acoes acoes--rodape">
+        <button type="button" class="botao botao--primario" (click)="check()" [disabled]="ocupado()">check</button>
+        <button type="button" class="botao" (click)="listarObjetos()" [disabled]="ocupado()">list-objects</button>
+        <button type="button" class="botao" (click)="listarUsuarios()" [disabled]="ocupado()">list-users</button>
+        <button type="button" class="botao" (click)="expandir()" [disabled]="ocupado()">expand</button>
+        <button type="button" class="botao botao--fantasma" (click)="escrever()" [disabled]="ocupado()">Gravar como tupla</button>
+      </div>
+
+      <div class="mensagens" aria-live="polite">
+        @if (erro(); as mensagem) {
+          <p class="erro-msg" role="alert">{{ mensagem }}</p>
+        }
+      </div>
+
+      @if (resposta(); as r) {
+        <div class="resultado" aria-live="polite">
+          <span class="resultado__rotulo mono">{{ r.pergunta }}</span>
+          @if (r.ok !== null) {
+            <span class="veredito" [attr.data-estado]="r.ok ? 'PERMITIDO' : 'NEGADO'">{{ r.ok ? 'allowed: true' : 'allowed: false' }}</span>
+          } @else if (r.itens.length) {
+            <ul class="chips">
+              @for (i of r.itens; track i) {
+                <li class="chip">{{ i }}</li>
+              }
+            </ul>
+          } @else {
+            <p class="vazio">Nenhum resultado.</p>
+          }
+        </div>
+      }
+
+      @if (expansao(); as x) {
+        <div class="resultado" aria-live="polite">
+          <span class="resultado__rotulo">expand {{ relation() }} {{ object() }} (seguido em profundidade)</span>
+          <pre class="bloco-codigo" tabindex="0">{{ x.linhas.join('\n') }}</pre>
+        </div>
+      }
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-tuplas">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-tuplas">Tuplas do store</h2>
+        <button type="button" class="botao botao--mini" (click)="carregar()">Atualizar</button>
+      </div>
+      @if (estado(); as e) {
+        <p class="painel__nota">store <code>{{ e.storeId }}</code> · modelo <code>{{ e.modeloId }}</code></p>
+        <div class="rolagem-x">
+          <table class="tabela tabela--compacta">
+            <thead>
+              <tr>
+                <th scope="col">user</th>
+                <th scope="col">relation</th>
+                <th scope="col">object</th>
+                <th scope="col"><span class="sr-only">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (t of e.tuplas; track t.user + t.relation + t.object) {
+                <tr>
+                  <td class="mono">{{ t.user }}</td>
+                  <td class="mono">{{ t.relation }}</td>
+                  <td class="mono">{{ t.object }}</td>
+                  <td>
+                    <button
+                      type="button"
+                      class="botao botao--mini botao--perigo"
+                      (click)="remover(t)"
+                      [disabled]="ocupado()"
+                      [attr.aria-label]="'Remover a tupla ' + t.user + ' ' + t.relation + ' ' + t.object"
+                    >
+                      Remover
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <h3 class="subtitulo">Modelo de autorização (DSL)</h3>
+        <pre class="bloco-codigo" tabindex="0">{{ e.dsl }}</pre>
+      } @else {
+        <p class="vazio">Lendo o store…</p>
+      }
+    </section>
+  </div>
+
+  <aside class="conceito" aria-labelledby="conceito-openfga">
+    <h2 id="conceito-openfga">Conceito</h2>
+
+    <h3>Tuplas e modelo</h3>
+    <p>
+      Uma tupla é um fato: <code>user:bruno editor document:relatorio</code>. O modelo diz como as relações se
+      derivam: <code>viewer: [user] or editor or viewer from parent</code> = leitor direto, ou quem edita, ou quem lê a
+      pasta pai.
+    </p>
+
+    <h3>Perguntas</h3>
+    <ul>
+      <li><strong>check</strong>: sim ou não, para uma tupla.</li>
+      <li><strong>list-objects</strong>: o que o usuário alcança (bom para listagens).</li>
+      <li><strong>list-users</strong>: quem alcança o objeto (bom para "compartilhado com").</li>
+      <li><strong>expand</strong>: a árvore que explica a resposta.</li>
+    </ul>
+
+    <h3>OPA × OpenFGA</h3>
+    <p>
+      No OPA, os dados vão até a política (bundle, push, http.send) e ela decide. No OpenFGA, os relacionamentos ficam
+      no próprio servidor, que mantém o grafo e responde rápido mesmo com milhões de tuplas. É comum usar o OpenFGA
+      para "quem tem acesso a quê" e o OPA para as regras de contexto em volta.
+    </p>
+
+    <app-tabela-endpoints [endpoints]="endpoints" />
+
+    <div class="callout callout--cuidado">
+      <strong>Cuidado</strong>
+      O OpenFGA do lab roda com armazenamento em memória e sem autenticação (preshared key ou OIDC): reiniciar o
+      container apaga as tuplas, e o backend as recria. Em produção, use PostgreSQL ou MySQL e autenticação.
+    </div>
+  </aside>
+</div>

@@ -1,0 +1,97 @@
+// Tokens do OPA Lab.
+// Cada área do lab (sistema, Rego, RBAC/ABAC, JWT, dados, testes, bundles, decision logs, compile,
+// ReBAC e API) tem uma "cor de tipo" usada de forma consistente: navegação, cabeçalhos, etiquetas e
+// destaques. Todas as cores de tipo têm contraste ≥ 4,5:1 sobre branco, sobre o fundo, sobre
+// --superficie-2 e sobre o próprio tom claro (color-mix até 18% com branco) que tags, badges e chips
+// usam (WCAG AA), conferido por script antes de entrar aqui.
+:root {
+  --bg: #f1f3f2;
+  --superficie: #ffffff;
+  --superficie-2: #e6e9e7;
+  --tinta: #141a1d;
+  --tinta-2: #3b4549;
+  --tinta-3: #576166;
+  --linha: #d3d8d5;
+  --linha-forte: #a3aaa6;
+
+  --ok: #05603b;
+  --ok-fundo: #e2f3e9;
+  --perigo: #b42318;
+  --perigo-fundo: #fdebe9;
+  --alerta: #8a4b00;
+  --alerta-fundo: #fff2d9;
+
+  // Cor da marca (o "verde de política" do OPA Lab): usada só sobre fundo escuro.
+  --marca: #7ee0c3;
+
+  --t-sistema: #334155;
+  --t-rego: #1d5d8f;
+  --t-rbac: #0f6b4f;
+  --t-jwt: #6d28d9;
+  --t-dados: #8a4b06;
+  --t-teste: #46641a;
+  --t-bundle: #0b6670;
+  --t-decisao: #9a3412;
+  --t-compile: #9f1239;
+  --t-rebac: #4338ca;
+  --t-api: #a21caf;
+  --cor-tipo: var(--t-sistema);
+
+  --term-fundo: #141a1d;
+  --term-fundo-2: #1a2125;
+  --term-linha: #2a3438;
+  --term-tinta: #dfe3ea;
+  --term-fraca: #949cab;
+  --term-prompt: #7ee0c3;
+  --term-openfga: #c3a6ff;
+  --term-processo: #b5e48c;
+  --term-emissor: #f5b74f;
+  --term-evento: #ff9ecd;
+  --term-ok: #63d996;
+  --term-media: #f5b74f;
+  --term-lenta: #ff8a94;
+
+  --fonte-display: 'Bricolage Grotesque Variable', 'Segoe UI', system-ui, sans-serif;
+  --fonte-texto: 'Instrument Sans Variable', 'Segoe UI', system-ui, sans-serif;
+  --fonte-mono:
+    'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --raio: 6px;
+  --raio-grande: 10px;
+  --sombra: 0 1px 2px rgb(20 24 31 / 6%), 0 4px 14px rgb(20 24 31 / 5%);
+  --largura-nav: 276px;
+}
+
+[data-tipo='sistema'] {
+  --cor-tipo: var(--t-sistema);
+}
+[data-tipo='rego'] {
+  --cor-tipo: var(--t-rego);
+}
+[data-tipo='rbac'] {
+  --cor-tipo: var(--t-rbac);
+}
+[data-tipo='jwt'] {
+  --cor-tipo: var(--t-jwt);
+}
+[data-tipo='dados'] {
+  --cor-tipo: var(--t-dados);
+}
+[data-tipo='teste'] {
+  --cor-tipo: var(--t-teste);
+}
+[data-tipo='bundle'] {
+  --cor-tipo: var(--t-bundle);
+}
+[data-tipo='decisao'] {
+  --cor-tipo: var(--t-decisao);
+}
+[data-tipo='compile'] {
+  --cor-tipo: var(--t-compile);
+}
+[data-tipo='rebac'] {
+  --cor-tipo: var(--t-rebac);
+}
+[data-tipo='api'] {
+  --cor-tipo: var(--t-api);
+}

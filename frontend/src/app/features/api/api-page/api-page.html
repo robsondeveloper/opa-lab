@@ -1,0 +1,239 @@
+<app-pagina-cabecalho tipo="rbac" caminho="data.lab.api.decisao" titulo="Políticas de API (RBAC e ABAC)">
+  <p>
+    A loja pergunta ao OPA, antes de cada chamada, se <code>GET</code>, <code>POST</code> ou
+    <code>DELETE /pedidos/&#123;id&#125;</code> é permitido. A política combina o <strong>papel</strong>
+    (RBAC) com atributos do pedido e do contexto (ABAC): dono, departamento e horário. A resposta traz
+    <code>allow</code> e os <strong>motivos</strong> de cada negação.
+  </p>
+</app-pagina-cabecalho>
+
+<div class="grade-pagina">
+  <div class="lab">
+    <div class="callout">
+      <strong>Experimente</strong>
+      <ol>
+        <li>
+          <code>carla</code> (cliente) lê o próprio pedido (permitido) e o de outra pessoa (negado:
+          dono). Use os botões de cenário abaixo.
+        </li>
+        <li><code>bruno</code> (vendedor) cancela fora do horário comercial (negado: horário) e dentro dele.</li>
+        <li><code>ana</code> (gerente) apaga um pedido de outro departamento às 23h (permitido).</li>
+      </ol>
+      <p class="observe">
+        <strong>Observe:</strong> RBAC responde "qual papel"; ABAC usa atributos do recurso e do contexto. Na
+        mesma política, os dois convivem, e cada negação diz o porquê.
+      </p>
+    </div>
+
+    <section class="painel" aria-labelledby="titulo-decidir">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-decidir">Perguntar ao OPA</h2>
+      </div>
+      <div class="acoes" role="group" aria-label="Cenários do roteiro">
+        @for (c of cenarios; track c.rotulo) {
+          <button type="button" class="botao botao--mini" (click)="usarCenario(c)" [disabled]="ocupado()">
+            {{ c.rotulo }}
+          </button>
+        }
+      </div>
+      <div class="formulario acoes--rodape">
+        <label class="campo">
+          <span>Usuário</span>
+          <select [value]="usuario()" (change)="usuario.set(texto($event))">
+            @for (p of cenario()?.personas ?? []; track p.usuario) {
+              <option [value]="p.usuario">{{ p.usuario }} ({{ p.papeis.join(', ') }})</option>
+            } @empty {
+              <option value="carla">carla</option>
+            }
+          </select>
+        </label>
+        <label class="campo">
+          <span>Método</span>
+          <select [value]="metodo()" (change)="metodo.set(texto($event))">
+            @for (m of metodos; track m) {
+              <option [value]="m">{{ m }}</option>
+            }
+          </select>
+        </label>
+        <label class="campo">
+          <span>Caminho</span>
+          <input type="text" class="mono" [value]="caminho()" (input)="caminho.set(texto($event))" />
+        </label>
+        <label class="campo campo--curto">
+          <span>Hora</span>
+          <input type="number" min="0" max="23" [value]="hora()" (input)="hora.set(+texto($event))" />
+        </label>
+        <label class="campo">
+          <span>Senha (só para o módulo 8)</span>
+          <input type="text" autocomplete="off" [value]="senha()" (input)="senha.set(texto($event))" />
+        </label>
+      </div>
+      <div class="formulario acoes--rodape">
+        <label class="campo-check">
+          <input type="checkbox" [checked]="explicar()" (change)="explicar.set(marcado($event))" />
+          explain=full (trace)
+        </label>
+        <label class="campo-check">
+          <input type="checkbox" [checked]="proveniencia()" (change)="proveniencia.set(marcado($event))" />
+          provenance=true
+        </label>
+        <button type="button" class="botao botao--primario" (click)="decidir()" [disabled]="ocupado()">
+          {{ ocupado() ? 'Perguntando…' : 'Decidir' }}
+        </button>
+      </div>
+
+      <div class="mensagens" aria-live="polite">
+        @if (erro(); as mensagem) {
+          <p class="erro-msg" role="alert">{{ mensagem }}</p>
+        }
+      </div>
+
+      @if (ultima(); as u) {
+        <div class="resultado" aria-live="polite">
+          <span class="resultado__rotulo">
+            {{ u.pedido.usuario }} · {{ u.pedido.metodo }} {{ u.pedido.caminho }} às {{ u.pedido.hora }}h
+          </span>
+          <div class="acoes">
+            <span class="veredito" [attr.data-estado]="u.decisao.allow ? 'PERMITIDO' : 'NEGADO'">
+              {{ u.decisao.allow ? 'permitido' : 'negado' }}
+            </span>
+            @if (u.decisao.decisionId) {
+              <span class="painel__nota">decision_id <code>{{ u.decisao.decisionId }}</code></span>
+            }
+          </div>
+          @if (u.decisao.motivos.length) {
+            <ul class="motivos">
+              @for (m of u.decisao.motivos; track m) {
+                <li>{{ m }}</li>
+              }
+            </ul>
+          }
+          <details>
+            <summary>Input enviado ao OPA</summary>
+            <pre class="bloco-codigo" tabindex="0">{{ formatarJson(u.decisao.input) }}</pre>
+          </details>
+          @if (u.decisao.proveniencia?.bundles; as b) {
+            <p class="painel__nota">
+              Decidido com o bundle na revisão <code>{{ b['lab']?.revision ?? '—' }}</code>
+            </p>
+          }
+          @if (u.decisao.explicacao; as linhas) {
+            <details>
+              <summary>Trace (explain=full): {{ linhas.length }} linhas</summary>
+              <pre class="bloco-codigo trace" tabindex="0">{{ linhas.join('\n') }}</pre>
+            </details>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-historico">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-historico">Últimas decisões</h2>
+      </div>
+      @if (historico().length) {
+        <div class="rolagem-x">
+          <table class="tabela tabela--compacta">
+            <thead>
+              <tr>
+                <th scope="col">Pedido</th>
+                <th scope="col">Decisão</th>
+                <th scope="col">Motivos</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (h of historico(); track $index) {
+                <tr>
+                  <td class="mono">{{ h.pedido.usuario }} {{ h.pedido.metodo }} {{ h.pedido.caminho }} {{ h.pedido.hora }}h</td>
+                  <td>
+                    <span class="badge" [class.badge--ok]="h.decisao.allow" [class.badge--perigo]="!h.decisao.allow">
+                      {{ h.decisao.allow ? 'permitido' : 'negado' }}
+                    </span>
+                  </td>
+                  <td>{{ h.decisao.motivos.join('; ') || '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="vazio">Nenhuma decisão ainda.</p>
+      }
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-cenario">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-cenario">Pedidos da loja (data.lab.dados)</h2>
+        @if (cenario(); as c) {
+          <span class="painel__nota">horário comercial: {{ c.horario.inicio }}h às {{ c.horario.fim }}h</span>
+        }
+      </div>
+      @if (cenario(); as c) {
+        <div class="rolagem-x">
+          <table class="tabela tabela--compacta">
+            <thead>
+              <tr>
+                <th scope="col">Pedido</th>
+                <th scope="col">Dono</th>
+                <th scope="col">Departamento</th>
+                <th scope="col">Valor</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of c.pedidos; track p.id) {
+                <tr>
+                  <td class="mono">{{ p.id }}</td>
+                  <td>{{ p.dono }}</td>
+                  <td>{{ p.departamento }}</td>
+                  <td>{{ p.valor }}</td>
+                  <td>{{ p.status }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="painel__nota">
+          Departamentos: @for (p of c.personas; track p.usuario) {
+            <code>{{ p.usuario }}={{ p.departamento ?? '—' }}</code>&nbsp;
+          }
+        </p>
+      } @else {
+        <p class="vazio">Lendo os dados…</p>
+      }
+    </section>
+  </div>
+
+  <aside class="conceito" aria-labelledby="conceito-api">
+    <h2 id="conceito-api">Conceito</h2>
+
+    <h3>RBAC</h3>
+    <p>
+      <em>Role-based access control</em>: o papel decide. A política mapeia
+      <code>permissoes[papel]</code> para os métodos permitidos (cliente lê, vendedor lê e cancela,
+      gerente faz tudo).
+    </p>
+
+    <h3>ABAC</h3>
+    <p>
+      <em>Attribute-based</em>: atributos do usuário, do recurso e do contexto entram na regra. Aqui: o
+      cliente só alcança pedidos dos quais é <strong>dono</strong>; o vendedor, os do seu
+      <strong>departamento</strong>; cancelar, só no <strong>horário comercial</strong>.
+    </p>
+
+    <h3>Motivos em vez de só false</h3>
+    <p>
+      <code>motivos contains msg if &#123; … &#125;</code> gera um conjunto de mensagens; <code>allow</code> é
+      verdadeiro quando o conjunto está vazio. A aplicação recebe um "não" explicado, útil para o usuário e
+      para a auditoria.
+    </p>
+
+    <h3>Comparando com o código</h3>
+    <p>
+      A mesma regra num serviço Java seria um punhado de <code>if</code> espalhados e repetidos em cada
+      endpoint. No OPA ela é uma política testável (módulo 6), versionada e distribuída (módulo 7).
+    </p>
+
+    <app-tabela-endpoints [endpoints]="endpoints" />
+  </aside>
+</div>

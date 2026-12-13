@@ -1,0 +1,301 @@
+<app-pagina-cabecalho tipo="sistema" caminho="/health?bundles" titulo="Aprenda autorização vendo cada decisão">
+  <p>
+    O <strong>Open Policy Agent</strong> (OPA) decide se algo é permitido a partir de uma política em
+    <strong>Rego</strong>, de um <code>input</code> e de dados. O <strong>OpenFGA</strong> responde a
+    mesma pergunta por <strong>relacionamentos</strong> (ReBAC). Cada botão chama o backend Quarkus, que
+    fala com os dois por HTTP e roda o binário <code>opa</code>; o terminal no rodapé mostra a
+    requisição exata, o <code>curl</code>, <code>opa</code> ou <code>fga</code> equivalente e quanto
+    tempo levou.
+  </p>
+</app-pagina-cabecalho>
+
+<div class="grade-pagina">
+  <div class="lab">
+    <div class="callout">
+      <strong>Experimente</strong>
+      <ol>
+        <li>Veja a revisão ativa do bundle e as políticas carregadas no painel abaixo.</li>
+        <li>
+          Reinicie o OpenFGA (<code>docker compose restart openfga</code>): ele roda em memória, o
+          badge fica <code>degradado</code>. Clique em <em>Preparar</em> e tudo volta.
+        </li>
+        <li>
+          Clique em <em>Preparar</em> duas vezes: na segunda, todos os passos voltam como
+          <code>já existia</code>.
+        </li>
+      </ol>
+      <p class="observe">
+        <strong>Observe:</strong> o OPA só fica saudável (<code>/health?bundles</code> = 200) depois de
+        ativar o bundle, uma garantia útil num rollout: nenhum tráfego chega a um OPA sem política.
+      </p>
+    </div>
+
+    <section class="painel" aria-labelledby="titulo-servidor">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-servidor">OPA e OpenFGA agora</h2>
+        <button type="button" class="botao botao--mini" (click)="carregar()" [disabled]="carregando()">
+          {{ carregando() ? 'Lendo…' : 'Atualizar' }}
+        </button>
+      </div>
+
+      @if (status(); as s) {
+        <dl class="metricas">
+          <div>
+            <dt>Versão do OPA</dt>
+            <dd>{{ s.opa.versao ?? '—' }}</dd>
+          </div>
+          <div>
+            <dt>Saúde (bundles)</dt>
+            <dd>{{ s.opa.saudavel ? 'saudável' : 'sem bundle' }}</dd>
+          </div>
+          <div>
+            <dt>Revisão ativa</dt>
+            <dd class="mono">{{ s.opa.bundle.revisaoAtiva ?? '—' }}</dd>
+          </div>
+          <div>
+            <dt>Revisão publicada</dt>
+            <dd class="mono">{{ s.opa.bundle.revisaoPublicada ?? '—' }}</dd>
+          </div>
+          <div>
+            <dt>Políticas</dt>
+            <dd>{{ s.opa.politicas.length }}</dd>
+          </div>
+          <div>
+            <dt>Decision logs recebidos</dt>
+            <dd>{{ s.decisoesRecebidas }}</dd>
+          </div>
+          <div>
+            <dt>Tuplas no OpenFGA</dt>
+            <dd>{{ s.openfga.disponivel ? s.openfga.tuplas : 'fora do ar' }}</dd>
+          </div>
+          <div>
+            <dt>Chaves do emissor</dt>
+            <dd>{{ s.emissor.chaves }}</dd>
+          </div>
+        </dl>
+
+        <dl class="pares configuracao">
+          <dt>Última ativação</dt>
+          <dd>{{ formatarData(s.opa.bundle.ultimaAtivacao) }}</dd>
+          <dt>Store do OpenFGA</dt>
+          <dd>
+            @if (s.openfga.storeId) {
+              <code>{{ s.openfga.storeId }}</code> · modelo <code>{{ s.openfga.modeloId ?? '—' }}</code>
+            } @else {
+              sem store <code>lab</code> (use <em>Preparar</em>)
+            }
+          </dd>
+          <dt>Emissor de JWT</dt>
+          <dd>
+            <code>{{ s.emissor.issuer }}</code> · kid atual <code>{{ s.emissor.kidAtual }}</code>
+          </dd>
+        </dl>
+
+        @if (s.opa.bundle.erros.length) {
+          <div class="erro-msg" role="alert">
+            <strong>O OPA recusou a última revisão e manteve a anterior:</strong>
+            <ul>
+              @for (e of s.opa.bundle.erros; track $index) {
+                <li><code>{{ e.codigo }}</code> {{ e.mensagem }}</li>
+              }
+            </ul>
+          </div>
+        }
+
+        <div class="grade-2">
+          <div>
+            <h3 class="subtitulo">Políticas pela API REST</h3>
+            <ul class="chips">
+              @for (p of politicas().api; track p.id) {
+                <li class="chip">{{ p.id }} <span class="fraco">· {{ p.linhas }} linhas</span></li>
+              } @empty {
+                <li class="fraco">nenhuma (use <em>Preparar</em>)</li>
+              }
+            </ul>
+          </div>
+          <div>
+            <h3 class="subtitulo">Módulos do bundle</h3>
+            <ul class="chips">
+              @for (p of politicas().bundle; track p.id) {
+                <li class="chip chip--destaque">{{ p.id }}</li>
+              } @empty {
+                <li class="fraco">nenhum (bundle ainda não ativado)</li>
+              }
+            </ul>
+          </div>
+        </div>
+        <app-visor-json [valor]="s.opa.config" rotulo="Configuração ativa do OPA (GET /v1/config)" />
+      } @else if (!erro()) {
+        <p class="vazio">Lendo o estado do OPA e do OpenFGA…</p>
+      }
+
+      <div class="mensagens" aria-live="polite">
+        @if (erro(); as mensagem) {
+          <p class="erro-msg" role="alert">{{ mensagem }}</p>
+        }
+      </div>
+
+      <div class="acoes acoes--rodape">
+        <button type="button" class="botao botao--primario" (click)="preparar()" [disabled]="ocupado()">
+          {{ ocupado() ? 'Trabalhando…' : 'Preparar' }}
+        </button>
+        @if (confirmandoRecriar()) {
+          <button type="button" class="botao botao--perigo-cheio" (click)="recriar()" [disabled]="ocupado()">
+            Confirmar: apagar o que é do lab e recriar
+          </button>
+          <button type="button" class="botao botao--fantasma" (click)="confirmandoRecriar.set(false)">
+            Cancelar
+          </button>
+        } @else {
+          <button type="button" class="botao botao--perigo" (click)="recriar()" [disabled]="ocupado()">
+            Recriar do zero
+          </button>
+        }
+      </div>
+      @if (confirmandoRecriar()) {
+        <p class="aviso-msg">
+          Isso apaga as políticas <code>lab-*</code> e <code>teste-*</code>, os documentos
+          <code>data.lab.dados</code> e <code>data.lab.config</code>, o espaço de trabalho do bundle, os
+          decision logs recebidos e o store <code>lab</code> do OpenFGA. Depois tudo é criado de novo.
+        </p>
+      }
+
+      <div aria-live="polite">
+        @if (preparacao(); as p) {
+          <div class="ok-msg passos-preparacao">
+            <strong>{{ p.titulo }}: {{ p.dados.passos.length }} passos</strong>
+            @if (resumoPreparacao(); as r) {
+              <span> · {{ r.criados }} criados, {{ r.atualizados }} atualizados, {{ r.existiam }} já existiam</span>
+            }
+            <ul>
+              @for (passo of p.dados.passos; track $index) {
+                <li>
+                  <span
+                    class="badge"
+                    [class.badge--ok]="passo.situacao === 'CRIADO'"
+                    [class.badge--alerta]="passo.situacao === 'ATUALIZADO'"
+                    >{{ rotuloSituacao[passo.situacao] }}</span
+                  >
+                  {{ passo.descricao }}
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-credenciais">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-credenciais">Endereços, personas e comandos</h2>
+        <span class="painel__nota">sem senhas: o OPA e o OpenFGA do lab rodam sem autenticação</span>
+      </div>
+      @if (credenciais(); as c) {
+        <h3 class="subtitulo">Endereços</h3>
+        <ul class="enderecos">
+          @for (e of c.enderecos; track e.url) {
+            <li>
+              <span>{{ e.nome }}</span>
+              <a [href]="e.url" target="_blank" rel="noopener"><code>{{ e.url }}</code></a>
+            </li>
+          }
+        </ul>
+
+        <h3 class="subtitulo">Personas da loja</h3>
+        <table class="tabela tabela--compacta">
+          <thead>
+            <tr>
+              <th scope="col">Usuário</th>
+              <th scope="col">Papéis</th>
+              <th scope="col">Departamento</th>
+              <th scope="col">Quem é</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of c.personas; track p.usuario) {
+              <tr>
+                <td><strong>{{ p.usuario }}</strong></td>
+                <td><code>{{ p.papeis.join(', ') }}</code></td>
+                <td>{{ p.departamento ?? '—' }}</td>
+                <td>{{ p.descricao }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        <h3 class="subtitulo">Na linha de comando</h3>
+        <div class="comandos">
+          <app-botao-copiar [texto]="c.comandos.join('\n')" rotulo="Copiar os comandos" />
+          <pre class="bloco-codigo" tabindex="0">{{ c.comandos.join('\n') }}</pre>
+        </div>
+      } @else {
+        <p class="vazio">Lendo endereços…</p>
+      }
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-roteiro">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-roteiro">Roteiro sugerido</h2>
+        <span class="painel__nota">Cada página isola uma parte do OPA ou do OpenFGA.</span>
+      </div>
+      <ol class="roteiro">
+        @for (modulo of modulos; track modulo.rota) {
+          <li [attr.data-tipo]="modulo.tipo">
+            <a [routerLink]="'/' + modulo.rota">
+              <span class="roteiro__topo">
+                <app-tipo-tag [tipo]="modulo.tipo" />
+                <code>{{ modulo.caminho }}</code>
+              </span>
+              <strong>{{ modulo.titulo }}</strong>
+              <span class="roteiro__texto">{{ modulo.aprende }}</span>
+            </a>
+          </li>
+        }
+      </ol>
+    </section>
+  </div>
+
+  <aside class="conceito" aria-labelledby="conceito-inicio">
+    <h2 id="conceito-inicio">Conceito</h2>
+
+    <h3>Autorização desacoplada</h3>
+    <p>
+      Em vez de espalhar <code>if (usuario.isGerente())</code> pelo código, a aplicação pergunta a um
+      <strong>ponto de decisão</strong> (PDP): "este usuário pode fazer esta ação neste recurso?". A
+      aplicação é o ponto de aplicação (PEP): ela só cumpre a resposta. Mudar a regra vira mudar a
+      política, sem novo deploy da aplicação.
+    </p>
+
+    <h3>OPA: política como código</h3>
+    <p>
+      O OPA avalia uma consulta (<code>data.lab.api.decisao</code>) sobre três coisas: a
+      <strong>política</strong> (módulos Rego), o <strong>input</strong> (o pedido: quem, o quê, quando)
+      e os <strong>dados</strong> (<code>data.*</code>: departamentos, donos, parâmetros). A resposta é um
+      JSON qualquer, não só sim ou não.
+    </p>
+
+    <h3>Bundles e o plano de controle</h3>
+    <p>
+      Aqui o backend faz o papel de <strong>plano de controle</strong>: serve o bundle assinado que o OPA
+      baixa a cada 10–20 s, recebe os decision logs e o status. É o mesmo desenho de um OPA ao lado de
+      cada serviço (sidecar) com um servidor central de políticas.
+    </p>
+
+    <h3>OpenFGA: autorização por relacionamento</h3>
+    <p>
+      Inspirado no Zanzibar do Google: em vez de regras, o OpenFGA guarda <strong>tuplas</strong>
+      (<code>user:ana owner folder:loja</code>) e um modelo que diz como as relações se herdam. A
+      pergunta "carla pode ver o balanço?" vira uma busca no grafo.
+    </p>
+
+    <app-tabela-endpoints [endpoints]="endpoints" />
+
+    <div class="callout callout--cuidado">
+      <strong>Cuidado</strong>
+      O OPA do lab roda com <code>--authentication=off</code> e o OpenFGA com <code>authn none</code>: qualquer
+      processo na máquina pode trocar políticas e tuplas. As portas só escutam em <code>127.0.0.1</code>. Em
+      produção: TLS, token ou mTLS na API do OPA (<code>--authentication=token</code> +
+      <code>system.authz</code>), preshared key ou OIDC no OpenFGA e um datastore persistente (Postgres).
+    </div>
+  </aside>
+</div>

@@ -1,0 +1,154 @@
+<app-pagina-cabecalho tipo="compile" caminho="POST /v1/compile" titulo="Filtros de dados (partial evaluation)">
+  <p>
+    "Quais pedidos o usuário pode ver?" Perguntar ao OPA pedido por pedido não escala. Com a
+    <strong>Compile API</strong>, o OPA avalia a política com o usuário conhecido e o pedido
+    <strong>desconhecido</strong>, e devolve só as condições que sobram. O backend as traduz para um
+    <code>WHERE</code> e aplica o filtro numa lista de exemplo, conferindo com a avaliação individual.
+  </p>
+</app-pagina-cabecalho>
+
+<div class="grade-pagina">
+  <div class="lab">
+    <div class="callout">
+      <strong>Experimente</strong>
+      <ol>
+        <li>Compile para <code>bruno</code> e depois para <code>ana</code>: compare os <code>WHERE</code> (ana não tem condição nenhuma).</li>
+        <li>Clique em <em>Adicionar regra do suporte</em> e recompile para <code>bruno</code>: o filtro ganha um <code>OR</code>.</li>
+        <li>Compile para <code>carla</code>: o filtro é pelo dono.</li>
+      </ol>
+      <p class="observe">
+        <strong>Observe:</strong> é assim que se aplica autorização em listagens grandes: o filtro vai para o banco,
+        e a regra continua num lugar só.
+      </p>
+    </div>
+
+    <section class="painel" aria-labelledby="titulo-compilar">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="titulo-compilar">Compilar o filtro</h2>
+      </div>
+      <label class="campo">
+        <span>Política lab-filtros (unknowns: input.pedido)</span>
+        <textarea class="textarea-mono" rows="14" spellcheck="false" [value]="politica()" (input)="politica.set(texto($event))"></textarea>
+      </label>
+      <div class="formulario acoes--rodape">
+        <label class="campo">
+          <span>Usuário</span>
+          <select [value]="usuario()" (change)="usuario.set(texto($event))">
+            <option value="ana">ana (gerente)</option>
+            <option value="bruno">bruno (vendedor)</option>
+            <option value="carla">carla (cliente)</option>
+          </select>
+        </label>
+        <button type="button" class="botao botao--primario" (click)="compilar()" [disabled]="ocupado()">Compilar</button>
+        <button type="button" class="botao" (click)="adicionarRegra()">Adicionar regra do suporte</button>
+        <button type="button" class="botao botao--fantasma" (click)="restaurar()">Restaurar a política</button>
+      </div>
+
+      <div class="mensagens" aria-live="polite">
+        @if (erro(); as mensagem) {
+          <p class="erro-msg" role="alert">{{ mensagem }}</p>
+        }
+      </div>
+
+      @if (filtro(); as f) {
+        <div class="resultado" aria-live="polite">
+          <span class="resultado__rotulo">Filtro de {{ f.usuario }}</span>
+          <h3 class="subtitulo">Consultas residuais</h3>
+          @if (f.consultas.length === 0) {
+            <p class="aviso-msg">Nenhuma consulta: a política nunca permite. O WHERE seria falso.</p>
+          } @else {
+            <ul>
+              @for (c of f.consultas; track $index) {
+                <li><code>{{ c.length ? c.join(' AND ') : '(sempre verdadeira)' }}</code></li>
+              }
+            </ul>
+          }
+          <h3 class="subtitulo">WHERE traduzido pelo backend</h3>
+          <pre class="bloco-codigo" tabindex="0">{{ f.where ?? '(não traduzível, veja o aviso)' }}</pre>
+          @if (f.aviso) {
+            <p class="aviso-msg">{{ f.aviso }}</p>
+          }
+          <h3 class="subtitulo">SQL nativo do OPA (PostgreSQL)</h3>
+          <pre class="bloco-codigo" tabindex="0">{{ f.sqlNativo }}</pre>
+
+          <h3 class="subtitulo">Aplicado à lista de pedidos</h3>
+          @if (f.confere !== null) {
+            <p>
+              <span class="badge" [class.badge--ok]="f.confere" [class.badge--perigo]="!f.confere">
+                {{ f.confere ? 'o filtro concorda com a avaliação pedido a pedido' : 'o filtro diverge da avaliação individual' }}
+              </span>
+            </p>
+          }
+          <div class="rolagem-x">
+            <table class="tabela tabela--compacta">
+              <thead>
+                <tr>
+                  <th scope="col">Pedido</th>
+                  <th scope="col">Dono</th>
+                  <th scope="col">Departamento</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Pelo filtro</th>
+                  <th scope="col">Pedido a pedido</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of f.pedidos; track p.id) {
+                  <tr>
+                    <td class="mono">{{ p.id }}</td>
+                    <td>{{ p.dono }}</td>
+                    <td>{{ p.departamento }}</td>
+                    <td>{{ p.status }}</td>
+                    <td>
+                      @if (p.peloFiltro === null) {
+                        <span class="fraco">—</span>
+                      } @else {
+                        <span class="badge" [class.badge--ok]="p.peloFiltro">{{ p.peloFiltro ? 'vê' : 'não vê' }}</span>
+                      }
+                    </td>
+                    <td><span class="badge" [class.badge--ok]="p.individual">{{ p.individual ? 'vê' : 'não vê' }}</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <app-visor-json [valor]="f.residual" rotulo="Resposta crua da Compile API" />
+        </div>
+      }
+
+      @if (anteriores().length) {
+        <h3 class="subtitulo">Compilações anteriores</h3>
+        <ul>
+          @for (a of anteriores(); track $index) {
+            <li><strong>{{ a.usuario }}</strong>: <code>{{ a.filtro.where ?? '—' }}</code></li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
+
+  <aside class="conceito" aria-labelledby="conceito-filtros">
+    <h2 id="conceito-filtros">Conceito</h2>
+
+    <h3>Avaliação parcial</h3>
+    <p>
+      Marcando <code>input.pedido</code> como <em>unknown</em>, o OPA avalia tudo o que dá (papel, departamento do
+      usuário em <code>data</code>) e para nas expressões que dependem do pedido. Cada regra que pode casar vira uma
+      <strong>consulta</strong>; as consultas são um OU, e as expressões de cada uma, um E.
+    </p>
+
+    <h3>Três respostas especiais</h3>
+    <ul>
+      <li>Uma consulta vazia: sempre permite (gerente). O WHERE é <code>TRUE</code>.</li>
+      <li>Nenhuma consulta: nunca permite. O WHERE é <code>FALSE</code>.</li>
+      <li>Expressões que o tradutor não conhece (funções como <code>startswith</code>): o backend avisa em vez de inventar um filtro.</li>
+    </ul>
+
+    <h3>Alvos nativos</h3>
+    <p>
+      O OPA 1.x traduz sozinho para SQL (PostgreSQL, MySQL, SQL Server, SQLite) e para filtros de ORM, quando a
+      política respeita o fragmento suportado. O tradutor do backend existe para mostrar o que acontece por baixo.
+    </p>
+
+    <app-tabela-endpoints [endpoints]="endpoints" />
+  </aside>
+</div>
