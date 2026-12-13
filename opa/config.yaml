@@ -1,0 +1,88 @@
+# ---------------------------------------------------------------------------
+# OPA Lab — configuração do OPA (montada em /config/config.yaml, somente leitura)
+#
+# O OPA roda como "agente gerenciado": puxa as políticas de um servidor de bundles, envia
+# decision logs e status para um serviço de gerenciamento. Aqui os três papéis são o
+# BACKEND do lab (http://backend:28380/v1/opa), pela rede interna do compose.
+# Referência: https://www.openpolicyagent.org/docs/configuration
+# ---------------------------------------------------------------------------
+
+# Rótulos que vão em todo decision log e em todo status (identificam esta instância)
+labels:
+  app: opa-lab
+  ambiente: estudo
+
+# ---------------------------------------------------------------------------
+# services: para onde o OPA faz requisições. Um serviço só, o backend do lab.
+# Sem credenciais: a rede é interna e é um laboratório (em produção: bearer token, mTLS
+# ou credenciais de nuvem em services.<nome>.credentials).
+# ---------------------------------------------------------------------------
+services:
+  lab:
+    url: http://backend:28380/v1/opa
+    # Tempo máximo de cada requisição ao backend
+    response_header_timeout_seconds: 10
+
+# ---------------------------------------------------------------------------
+# bundles: pacotes de política + dados que o OPA baixa e ativa sozinho.
+# - resource: caminho relativo ao service (GET http://backend:28380/v1/opa/bundles/lab.tar.gz)
+# - polling: consulta a cada 10–20 s (sorteado no intervalo), mandando If-None-Match com o
+#   ETag da última revisão; o backend responde 304 quando nada mudou.
+# - signing.keyid: o bundle PRECISA vir assinado com a chave "lab-bundle" (definida em keys).
+#   Bundle sem assinatura, adulterado ou que não compila é recusado e a revisão anterior
+#   continua ativa (o OPA nunca fica sem política).
+# - O .manifest do bundle declara roots ["lab/bundle", "system/log"]: só esses caminhos de
+#   data pertencem ao bundle. Políticas e dados gravados pela API REST ficam fora deles.
+# ---------------------------------------------------------------------------
+bundles:
+  lab:
+    service: lab
+    resource: bundles/lab.tar.gz
+    persist: false
+    polling:
+      min_delay_seconds: 10
+      max_delay_seconds: 20
+    signing:
+      keyid: lab-bundle
+
+# ---------------------------------------------------------------------------
+# keys: chaves para verificar a assinatura dos bundles. Chave pública RSA (RS256).
+# A privada correspondente está em backend/src/main/resources/chaves/bundle-privada.pem:
+# APENAS PARA ESTUDO. Em produção a privada fica no pipeline de CI (ou num KMS/OpenBao).
+# ---------------------------------------------------------------------------
+keys:
+  lab-bundle:
+    algorithm: RS256
+    key: |
+      -----BEGIN PUBLIC KEY-----
+      MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3A5HuWWWm99JHVNrxnux
+      s5ifp/xLgthm+ngLEBNXiMwkkuqAIZBxggEIj8X37O2HS3smi+nC/OaqfVjBwopw
+      anO96ndZQ3vV4socjWDIoFg5ikF9WHL5qJDrHR/ju4QehTkdqSzTOUT5zvWt/Gch
+      AtdVyMqlM+Z2D4z/vOxJfCWw270XlS7V/GO170oOJ63TY6MGqn99OSFCHPppwQy4
+      QsoJmlRKcPd5KpS0a+HyMdyp5jjDedXhGAA25BjZmuVgHKC0RJMLYBOBAVzTAxQP
+      Ej4qdo/j6LDGysagg6ZFiG+/jApUN4SwNSxCyZ0G+KVhDk6Im4+AfDoQUmsffPlJ
+      ywIDAQAB
+      -----END PUBLIC KEY-----
+
+# ---------------------------------------------------------------------------
+# decision_logs: cada decisão (POST /v1/data/...) vira um evento com decision_id, input,
+# result, revisão do bundle e métricas. O OPA junta os eventos e envia em lote, comprimidos
+# com gzip, a cada 5–10 s (POST http://backend:28380/v1/opa/logs).
+# A política system.log.mask (no bundle) apaga campos sensíveis ANTES do envio.
+# ---------------------------------------------------------------------------
+decision_logs:
+  service: lab
+  resource: /logs
+  reporting:
+    min_delay_seconds: 5
+    max_delay_seconds: 10
+  # Não imprime as decisões no log do container (ficaria muito ruidoso)
+  console: false
+
+# ---------------------------------------------------------------------------
+# status: o OPA avisa o serviço a cada mudança (bundle baixado, ativado, com erro…).
+# Não há "resource": o caminho é sempre /status (POST http://backend:28380/v1/opa/status).
+# O mesmo conteúdo fica disponível em GET /v1/status na API do próprio OPA.
+# ---------------------------------------------------------------------------
+status:
+  service: lab

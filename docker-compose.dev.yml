@@ -1,0 +1,15 @@
+# ---------------------------------------------------------------------------
+# Desenvolvimento local: só OPA e OpenFGA no Docker; backend (./mvnw quarkus:dev) e frontend (npm start)
+# rodando na máquina.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d opa openfga
+#
+# O OPA continua chamando http://backend:28380 (bundle, JWKS, decision logs e status): aqui o nome
+# "backend" aponta para a máquina (host-gateway), onde o quarkus:dev escuta na 28380.
+# ---------------------------------------------------------------------------
+services:
+  opa:
+    # Sem esperar o container do backend (ele não sobe neste modo)
+    depends_on: !reset {}
+    extra_hosts:
+      - "backend:host-gateway"

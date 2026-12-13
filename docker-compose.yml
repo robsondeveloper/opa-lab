@@ -1,0 +1,118 @@
+# ---------------------------------------------------------------------------
+# OPA Lab — sobe tudo com:  docker compose up -d --build
+#
+# Portas (todas fora do padrão para não conflitar com outros containers):
+#   OPA       28181  (padrão seria 8181)   → API REST: http://localhost:28181/v1/data
+#   OpenFGA   38082  (padrão seria 8080)   → API HTTP: http://localhost:38082/stores
+#   Backend   28380  (padrão seria 8080)   → Swagger: http://localhost:28380/q/swagger-ui
+#   Frontend  24500  (padrão seria 4200)   → http://localhost:24500
+#
+# gRPC do OpenFGA (8081): NÃO publicado, o lab usa só a API HTTP.
+# As portas são publicadas apenas em 127.0.0.1 (só esta máquina acessa).
+#
+# Ordem de subida: openfga → backend (serve o bundle, a JWKS e recebe os logs) → opa → frontend.
+# ---------------------------------------------------------------------------
+name: opa-lab
+
+services:
+  opa:
+    # Variante -debug: tem busybox (sh) para "docker exec -it opa-lab-opa sh". Não tem wget nem curl.
+    image: openpolicyagent/opa:1.23.2-debug
+    container_name: opa-lab-opa
+    # Servidor de verdade (não é "opa run" interativo):
+    #   --addr :28181        escuta em todas as interfaces do container (o padrão é localhost:8181)
+    #   --authentication=off qualquer um na rede pode ler e trocar políticas (APENAS PARA ESTUDO)
+    #   --config-file        services, bundles, decision logs, status e a chave dos bundles
+    command:
+      - run
+      - --server
+      - --addr=:28181
+      - --authentication=off
+      - --authorization=off
+      - --log-level=info
+      - --log-format=text
+      - --config-file=/config/config.yaml
+    volumes:
+      - ./opa/config.yaml:/config/config.yaml:ro
+    ports:
+      # Mesma porta dentro e fora: a CLI equivalente usa localhost:28181 no host
+      - "127.0.0.1:28181:28181"
+    environment:
+      TZ: America/Cuiaba
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      # /health?bundles só responde 200 depois que o bundle foi baixado e ATIVADO.
+      # A imagem não tem wget/curl: o próprio binário faz a requisição (http.send) e
+      # "opa eval --fail" sai com erro quando a condição não é verdadeira.
+      test:
+        - CMD
+        - /opa
+        - eval
+        - --fail
+        - 'http.send({"method": "GET", "url": "http://127.0.0.1:28181/health?bundles", "timeout": "2s"}).status_code == 200'
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 10s
+    restart: unless-stopped
+
+  openfga:
+    image: openfga/openfga:v1.23.1
+    container_name: opa-lab-openfga
+    command: ["run"]
+    environment:
+      # Em memória: um restart apaga store, modelo e tuplas (o Preparar recria)
+      OPENFGA_DATASTORE_ENGINE: memory
+      # Mesma porta dentro e fora
+      OPENFGA_HTTP_ADDR: 0.0.0.0:38082
+      OPENFGA_GRPC_ADDR: 0.0.0.0:8081
+      OPENFGA_PLAYGROUND_ENABLED: "false"
+      OPENFGA_AUTHN_METHOD: none
+      OPENFGA_LOG_FORMAT: text
+      OPENFGA_LOG_LEVEL: info
+    ports:
+      - "127.0.0.1:38082:38082"
+    # Sem healthcheck: a imagem é distroless (sem shell, sem curl, sem grpc_health_probe).
+    # O backend verifica o OpenFGA (badge DEGRADADO) e o preparar espera ele responder.
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    image: opa-lab-backend:latest
+    container_name: opa-lab-backend
+    environment:
+      OPA_URL: http://opa:28181
+      OPENFGA_URL: http://openfga:38082
+      # Endereços que o OPA usa para chegar ao backend (http.send da JWKS e do serviço de departamentos)
+      LAB_BACKEND_URL_INTERNA: http://backend:28380
+      LAB_OPA_BINARIO: /usr/local/bin/opa
+      JAVA_OPTS: "-Xms64m -Xmx256m -Djava.util.logging.manager=org.jboss.logmanager.LogManager"
+      TZ: America/Cuiaba
+    ports:
+      - "127.0.0.1:28380:28380"
+    depends_on:
+      # O OPA depende do backend (bundle), e não o contrário. O OpenFGA não tem healthcheck.
+      openfga:
+        condition: service_started
+    healthcheck:
+      # A imagem JRE não tem curl/wget: usamos o /dev/tcp do bash para chamar o health check.
+      # Fica UP quando o bundle inicial foi montado (o OPA já pode baixá-lo).
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/28380 && printf 'GET /q/health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 20s
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    image: opa-lab-frontend:latest
+    container_name: opa-lab-frontend
+    ports:
+      - "127.0.0.1:24500:24500"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
