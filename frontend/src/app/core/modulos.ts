@@ -69,7 +69,8 @@ export const MODULOS: readonly ModuloLab[] = [
     titulo: 'Políticas de API (RBAC e ABAC)',
     tipo: 'rbac',
     caminho: 'data.lab.api.decisao',
-    aprende: 'Papel, dono do pedido, departamento e horário decidindo juntos, com os motivos da negação.',
+    aprende:
+      'Papel, dono do pedido, departamento e horário decidindo juntos, com os motivos da negação.',
     grupo: 'Rego na prática',
   },
   {
@@ -77,7 +78,8 @@ export const MODULOS: readonly ModuloLab[] = [
     titulo: 'JWT e identidade',
     tipo: 'jwt',
     caminho: 'data.lab.jwt.decisao',
-    aprende: 'O OPA valida o token pela JWKS (http.send + decode_verify) e lê os papéis das claims.',
+    aprende:
+      'O OPA valida o token pela JWKS (http.send + decode_verify) e lê os papéis das claims.',
     grupo: 'Rego na prática',
   },
   {
@@ -101,7 +103,8 @@ export const MODULOS: readonly ModuloLab[] = [
     titulo: 'Bundles e distribuição',
     tipo: 'bundle',
     caminho: '/v1/opa/bundles/lab.tar.gz',
-    aprende: 'Publicar uma revisão assinada e ver o OPA puxar, ativar ou recusar (e manter a anterior).',
+    aprende:
+      'Publicar uma revisão assinada e ver o OPA puxar, ativar ou recusar (e manter a anterior).',
     grupo: 'Operação',
   },
   {

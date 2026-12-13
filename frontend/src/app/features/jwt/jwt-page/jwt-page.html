@@ -2,8 +2,9 @@
   <p>
     Aqui o <code>input</code> traz só o cabeçalho <code>Authorization</code>. A política busca a
     <strong>JWKS</strong> do emissor com <code>http.send</code>, valida o token com
-    <code>io.jwt.decode_verify</code> (assinatura, <code>exp</code>, <code>iss</code>, <code>aud</code>) e lê
-    os papéis das claims. O emissor é um mini-emissor dentro do backend, com claims no layout do Keycloak.
+    <code>io.jwt.decode_verify</code> (assinatura, <code>exp</code>, <code>iss</code>,
+    <code>aud</code>) e lê os papéis das claims. O emissor é um mini-emissor dentro do backend, com
+    claims no layout do Keycloak.
   </p>
 </app-pagina-cabecalho>
 
@@ -12,18 +13,21 @@
     <div class="callout">
       <strong>Experimente</strong>
       <ol>
-        <li>Emita um token de <code>bruno</code> e avalie: permitido, com os papéis lidos do token.</li>
+        <li>
+          Emita um token de <code>bruno</code> e avalie: permitido, com os papéis lidos do token.
+        </li>
         <li>Emita com validade de 5 s, espere o contador zerar e reavalie: <em>expirado</em>.</li>
         <li>Emita com <code>aud</code> = <code>outra-api</code>: negado pela audiência.</li>
         <li>
-          Avalie um token qualquer (para o OPA guardar a JWKS em cache), rotacione a chave do emissor, emita um
-          token novo e avalie: o OPA recusa o <code>kid</code> novo até o cache de 60 s expirar. Depois, avalie de
-          novo.
+          Avalie um token qualquer (para o OPA guardar a JWKS em cache), rotacione a chave do
+          emissor, emita um token novo e avalie: o OPA recusa o <code>kid</code> novo até o cache de
+          60 s expirar. Depois, avalie de novo.
         </li>
       </ol>
       <p class="observe">
-        <strong>Observe:</strong> o layout das claims é o do Keycloak (<code>realm_access.roles</code>,
-        <code>preferred_username</code>). Trocar o emissor pelo Keycloak real só muda a URL da JWKS.
+        <strong>Observe:</strong> o layout das claims é o do Keycloak
+        (<code>realm_access.roles</code>, <code>preferred_username</code>). Trocar o emissor pelo
+        Keycloak real só muda a URL da JWKS.
       </p>
     </div>
 
@@ -31,7 +35,9 @@
       <div class="painel__topo">
         <h2 class="painel__titulo" id="titulo-emitir">1. Emitir um token</h2>
         @if (chaves(); as c) {
-          <span class="painel__nota">kid atual <code>{{ c.kidAtual }}</code> · {{ c.chaves.length }} chave(s) na JWKS</span>
+          <span class="painel__nota"
+            >kid atual <code>{{ c.kidAtual }}</code> · {{ c.chaves.length }} chave(s) na JWKS</span
+          >
         }
       </div>
       <div class="formulario">
@@ -49,10 +55,25 @@
         </label>
         <label class="campo campo--curto">
           <span>Validade (s)</span>
-          <input type="number" min="1" max="86400" [value]="ttl()" (input)="ttl.set(+texto($event))" />
+          <input
+            type="number"
+            min="1"
+            max="86400"
+            [value]="ttl()"
+            (input)="ttl.set(+texto($event))"
+          />
         </label>
-        <button type="button" class="botao botao--primario" (click)="emitir()" [disabled]="ocupado()">Emitir</button>
-        <button type="button" class="botao" (click)="rotacionar()" [disabled]="ocupado()">Rotacionar a chave</button>
+        <button
+          type="button"
+          class="botao botao--primario"
+          (click)="emitir()"
+          [disabled]="ocupado()"
+        >
+          Emitir
+        </button>
+        <button type="button" class="botao" (click)="rotacionar()" [disabled]="ocupado()">
+          Rotacionar a chave
+        </button>
       </div>
       @if (emitido(); as e) {
         <div class="resultado">
@@ -78,11 +99,24 @@
       </div>
       <label class="campo">
         <span>Token (cole ou emita acima)</span>
-        <textarea class="textarea-mono" rows="3" spellcheck="false" [value]="token()" (input)="token.set(texto($event))"></textarea>
+        <textarea
+          class="textarea-mono"
+          rows="3"
+          spellcheck="false"
+          [value]="token()"
+          (input)="token.set(texto($event))"
+        ></textarea>
       </label>
       @if (partes(); as p) {
-        <p class="jwt" tabindex="0" aria-label="Token em três partes: cabeçalho, payload e assinatura">
-          <span class="jwt__cabecalho">{{ p.cabecalho }}</span>.<span class="jwt__payload">{{ p.payload }}</span>.<span class="jwt__assinatura">{{ p.assinatura }}</span>
+        <p
+          class="jwt"
+          tabindex="0"
+          aria-label="Token em três partes: cabeçalho, payload e assinatura"
+        >
+          <span class="jwt__cabecalho">{{ p.cabecalho }}</span>.<span class="jwt__payload">{{
+            p.payload
+          }}</span
+          >.<span class="jwt__assinatura">{{ p.assinatura }}</span>
         </p>
       }
       <div class="formulario acoes--rodape">
@@ -96,12 +130,27 @@
         </label>
         <label class="campo">
           <span>Caminho</span>
-          <input type="text" class="mono" [value]="caminho()" (input)="caminho.set(texto($event))" />
+          <input
+            type="text"
+            class="mono"
+            [value]="caminho()"
+            (input)="caminho.set(texto($event))"
+          />
         </label>
-        <button type="button" class="botao botao--primario" (click)="avaliar()" [disabled]="ocupado() || !token()">
+        <button
+          type="button"
+          class="botao botao--primario"
+          (click)="avaliar()"
+          [disabled]="ocupado() || !token()"
+        >
           Avaliar
         </button>
-        <button type="button" class="botao botao--perigo" (click)="adulterar()" [disabled]="!partes()">
+        <button
+          type="button"
+          class="botao botao--perigo"
+          (click)="adulterar()"
+          [disabled]="!partes()"
+        >
           Adulterar a assinatura
         </button>
       </div>
@@ -115,7 +164,9 @@
       @if (decisao(); as d) {
         <div class="resultado" aria-live="polite">
           <div class="acoes">
-            <span class="veredito" [attr.data-estado]="d.allow ? 'PERMITIDO' : 'NEGADO'">{{ d.allow ? 'permitido' : 'negado' }}</span>
+            <span class="veredito" [attr.data-estado]="d.allow ? 'PERMITIDO' : 'NEGADO'">{{
+              d.allow ? 'permitido' : 'negado'
+            }}</span>
             <span class="badge" [class.badge--ok]="d.valido" [class.badge--perigo]="!d.valido">
               token {{ d.valido ? 'válido' : 'inválido' }}
             </span>
@@ -131,11 +182,17 @@
             <dt>Usuário (preferred_username)</dt>
             <dd>{{ d.usuario ?? '—' }}</dd>
             <dt>Papéis (realm_access.roles)</dt>
-            <dd><code>{{ d.papeis.join(', ') || '—' }}</code></dd>
+            <dd>
+              <code>{{ d.papeis.join(', ') || '—' }}</code>
+            </dd>
             <dt>kid do token</dt>
-            <dd><code>{{ d.kid ?? '—' }}</code></dd>
+            <dd>
+              <code>{{ d.kid ?? '—' }}</code>
+            </dd>
             <dt>JWKS que o OPA consulta</dt>
-            <dd><code class="quebra">{{ d.jwksUrl }}</code></dd>
+            <dd>
+              <code class="quebra">{{ d.jwksUrl }}</code>
+            </dd>
           </dl>
         </div>
       }
@@ -145,11 +202,15 @@
       <section class="painel" aria-labelledby="titulo-chaves">
         <div class="painel__topo">
           <h2 class="painel__titulo" id="titulo-chaves">Chaves do emissor</h2>
-          <span class="painel__nota">issuer <code>{{ c.issuer }}</code></span>
+          <span class="painel__nota"
+            >issuer <code>{{ c.issuer }}</code></span
+          >
         </div>
         <ul class="chips">
           @for (k of c.chaves; track k.kid) {
-            <li class="chip" [class.chip--destaque]="k.atual">{{ k.kid }} · {{ formatarData(k.criadaEm) }}{{ k.atual ? ' · atual' : '' }}</li>
+            <li class="chip" [class.chip--destaque]="k.atual">
+              {{ k.kid }} · {{ formatarData(k.criadaEm) }}{{ k.atual ? ' · atual' : '' }}
+            </li>
           }
         </ul>
       </section>
@@ -162,31 +223,33 @@
     <h3>Quem autentica, quem autoriza</h3>
     <p>
       O emissor (Keycloak, aqui o mini-emissor) <strong>autentica</strong> e assina um JWT. O OPA
-      <strong>autoriza</strong>: confere que o token é legítimo e usa as claims como atributos da decisão. O OPA
-      nunca vê senha.
+      <strong>autoriza</strong>: confere que o token é legítimo e usa as claims como atributos da
+      decisão. O OPA nunca vê senha.
     </p>
 
     <h3>http.send com cache</h3>
     <p>
-      Buscar a JWKS a cada decisão custaria uma ida à rede. Com <code>force_cache</code> o OPA guarda a resposta
-      por 60 s. O preço é o atraso na rotação: um <code>kid</code> novo só é aceito quando o cache vence. Por isso
-      emissores publicam a chave nova <em>antes</em> de começar a assinar com ela.
+      Buscar a JWKS a cada decisão custaria uma ida à rede. Com <code>force_cache</code> o OPA
+      guarda a resposta por 60 s. O preço é o atraso na rotação: um <code>kid</code> novo só é
+      aceito quando o cache vence. Por isso emissores publicam a chave nova <em>antes</em> de
+      começar a assinar com ela.
     </p>
 
     <h3>decode_verify</h3>
     <p>
       <code>io.jwt.decode_verify(token, &#123;"cert": jwks, "iss": …, "aud": …&#125;)</code> devolve
-      <code>[valido, cabecalho, payload]</code> e já confere <code>exp</code> e <code>nbf</code> pelo relógio do OPA.
-      A política repete as conferências uma a uma só para explicar o motivo da negação.
+      <code>[valido, cabecalho, payload]</code> e já confere <code>exp</code> e
+      <code>nbf</code> pelo relógio do OPA. A política repete as conferências uma a uma só para
+      explicar o motivo da negação.
     </p>
 
     <app-tabela-endpoints [endpoints]="endpoints" />
 
     <div class="callout callout--cuidado">
       <strong>Cuidado</strong>
-      As chaves do mini-emissor vivem em memória e qualquer um emite tokens pelo backend: só para estudo. Em
-      produção, a JWKS vem do provedor de identidade por HTTPS e o OPA confere também <code>azp</code> ou o
-      escopo, conforme a API.
+      As chaves do mini-emissor vivem em memória e qualquer um emite tokens pelo backend: só para
+      estudo. Em produção, a JWKS vem do provedor de identidade por HTTPS e o OPA confere também
+      <code>azp</code> ou o escopo, conforme a API.
     </div>
   </aside>
 </div>

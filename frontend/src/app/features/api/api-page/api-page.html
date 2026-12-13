@@ -1,8 +1,14 @@
-<app-pagina-cabecalho tipo="rbac" caminho="data.lab.api.decisao" titulo="Políticas de API (RBAC e ABAC)">
+<app-pagina-cabecalho
+  tipo="rbac"
+  caminho="data.lab.api.decisao"
+  titulo="Políticas de API (RBAC e ABAC)"
+>
   <p>
     A loja pergunta ao OPA, antes de cada chamada, se <code>GET</code>, <code>POST</code> ou
-    <code>DELETE /pedidos/&#123;id&#125;</code> é permitido. A política combina o <strong>papel</strong>
-    (RBAC) com atributos do pedido e do contexto (ABAC): dono, departamento e horário. A resposta traz
+    <code>DELETE /pedidos/&#123;id&#125;</code> é permitido. A política combina o
+    <strong>papel</strong>
+    (RBAC) com atributos do pedido e do contexto (ABAC): dono, departamento e horário. A resposta
+    traz
     <code>allow</code> e os <strong>motivos</strong> de cada negação.
   </p>
 </app-pagina-cabecalho>
@@ -16,12 +22,17 @@
           <code>carla</code> (cliente) lê o próprio pedido (permitido) e o de outra pessoa (negado:
           dono). Use os botões de cenário abaixo.
         </li>
-        <li><code>bruno</code> (vendedor) cancela fora do horário comercial (negado: horário) e dentro dele.</li>
-        <li><code>ana</code> (gerente) apaga um pedido de outro departamento às 23h (permitido).</li>
+        <li>
+          <code>bruno</code> (vendedor) cancela fora do horário comercial (negado: horário) e dentro
+          dele.
+        </li>
+        <li>
+          <code>ana</code> (gerente) apaga um pedido de outro departamento às 23h (permitido).
+        </li>
       </ol>
       <p class="observe">
-        <strong>Observe:</strong> RBAC responde "qual papel"; ABAC usa atributos do recurso e do contexto. Na
-        mesma política, os dois convivem, e cada negação diz o porquê.
+        <strong>Observe:</strong> RBAC responde "qual papel"; ABAC usa atributos do recurso e do
+        contexto. Na mesma política, os dois convivem, e cada negação diz o porquê.
       </p>
     </div>
 
@@ -31,7 +42,12 @@
       </div>
       <div class="acoes" role="group" aria-label="Cenários do roteiro">
         @for (c of cenarios; track c.rotulo) {
-          <button type="button" class="botao botao--mini" (click)="usarCenario(c)" [disabled]="ocupado()">
+          <button
+            type="button"
+            class="botao botao--mini"
+            (click)="usarCenario(c)"
+            [disabled]="ocupado()"
+          >
             {{ c.rotulo }}
           </button>
         }
@@ -57,15 +73,31 @@
         </label>
         <label class="campo">
           <span>Caminho</span>
-          <input type="text" class="mono" [value]="caminho()" (input)="caminho.set(texto($event))" />
+          <input
+            type="text"
+            class="mono"
+            [value]="caminho()"
+            (input)="caminho.set(texto($event))"
+          />
         </label>
         <label class="campo campo--curto">
           <span>Hora</span>
-          <input type="number" min="0" max="23" [value]="hora()" (input)="hora.set(+texto($event))" />
+          <input
+            type="number"
+            min="0"
+            max="23"
+            [value]="hora()"
+            (input)="hora.set(+texto($event))"
+          />
         </label>
         <label class="campo">
           <span>Senha (só para o módulo 8)</span>
-          <input type="text" autocomplete="off" [value]="senha()" (input)="senha.set(texto($event))" />
+          <input
+            type="text"
+            autocomplete="off"
+            [value]="senha()"
+            (input)="senha.set(texto($event))"
+          />
         </label>
       </div>
       <div class="formulario acoes--rodape">
@@ -74,10 +106,19 @@
           explain=full (trace)
         </label>
         <label class="campo-check">
-          <input type="checkbox" [checked]="proveniencia()" (change)="proveniencia.set(marcado($event))" />
+          <input
+            type="checkbox"
+            [checked]="proveniencia()"
+            (change)="proveniencia.set(marcado($event))"
+          />
           provenance=true
         </label>
-        <button type="button" class="botao botao--primario" (click)="decidir()" [disabled]="ocupado()">
+        <button
+          type="button"
+          class="botao botao--primario"
+          (click)="decidir()"
+          [disabled]="ocupado()"
+        >
           {{ ocupado() ? 'Perguntando…' : 'Decidir' }}
         </button>
       </div>
@@ -91,14 +132,17 @@
       @if (ultima(); as u) {
         <div class="resultado" aria-live="polite">
           <span class="resultado__rotulo">
-            {{ u.pedido.usuario }} · {{ u.pedido.metodo }} {{ u.pedido.caminho }} às {{ u.pedido.hora }}h
+            {{ u.pedido.usuario }} · {{ u.pedido.metodo }} {{ u.pedido.caminho }} às
+            {{ u.pedido.hora }}h
           </span>
           <div class="acoes">
             <span class="veredito" [attr.data-estado]="u.decisao.allow ? 'PERMITIDO' : 'NEGADO'">
               {{ u.decisao.allow ? 'permitido' : 'negado' }}
             </span>
             @if (u.decisao.decisionId) {
-              <span class="painel__nota">decision_id <code>{{ u.decisao.decisionId }}</code></span>
+              <span class="painel__nota"
+                >decision_id <code>{{ u.decisao.decisionId }}</code></span
+              >
             }
           </div>
           @if (u.decisao.motivos.length) {
@@ -144,9 +188,16 @@
             <tbody>
               @for (h of historico(); track $index) {
                 <tr>
-                  <td class="mono">{{ h.pedido.usuario }} {{ h.pedido.metodo }} {{ h.pedido.caminho }} {{ h.pedido.hora }}h</td>
+                  <td class="mono">
+                    {{ h.pedido.usuario }} {{ h.pedido.metodo }} {{ h.pedido.caminho }}
+                    {{ h.pedido.hora }}h
+                  </td>
                   <td>
-                    <span class="badge" [class.badge--ok]="h.decisao.allow" [class.badge--perigo]="!h.decisao.allow">
+                    <span
+                      class="badge"
+                      [class.badge--ok]="h.decisao.allow"
+                      [class.badge--perigo]="!h.decisao.allow"
+                    >
                       {{ h.decisao.allow ? 'permitido' : 'negado' }}
                     </span>
                   </td>
@@ -165,7 +216,9 @@
       <div class="painel__topo">
         <h2 class="painel__titulo" id="titulo-cenario">Pedidos da loja (data.lab.dados)</h2>
         @if (cenario(); as c) {
-          <span class="painel__nota">horário comercial: {{ c.horario.inicio }}h às {{ c.horario.fim }}h</span>
+          <span class="painel__nota"
+            >horário comercial: {{ c.horario.inicio }}h às {{ c.horario.fim }}h</span
+          >
         }
       </div>
       @if (cenario(); as c) {
@@ -194,8 +247,10 @@
           </table>
         </div>
         <p class="painel__nota">
-          Departamentos: @for (p of c.personas; track p.usuario) {
-            <code>{{ p.usuario }}={{ p.departamento ?? '—' }}</code>&nbsp;
+          Departamentos:
+          @for (p of c.personas; track p.usuario) {
+            <code>{{ p.usuario }}={{ p.departamento ?? '—' }}</code
+            >&nbsp;
           }
         </p>
       } @else {
@@ -216,22 +271,23 @@
 
     <h3>ABAC</h3>
     <p>
-      <em>Attribute-based</em>: atributos do usuário, do recurso e do contexto entram na regra. Aqui: o
-      cliente só alcança pedidos dos quais é <strong>dono</strong>; o vendedor, os do seu
+      <em>Attribute-based</em>: atributos do usuário, do recurso e do contexto entram na regra.
+      Aqui: o cliente só alcança pedidos dos quais é <strong>dono</strong>; o vendedor, os do seu
       <strong>departamento</strong>; cancelar, só no <strong>horário comercial</strong>.
     </p>
 
     <h3>Motivos em vez de só false</h3>
     <p>
-      <code>motivos contains msg if &#123; … &#125;</code> gera um conjunto de mensagens; <code>allow</code> é
-      verdadeiro quando o conjunto está vazio. A aplicação recebe um "não" explicado, útil para o usuário e
-      para a auditoria.
+      <code>motivos contains msg if &#123; … &#125;</code> gera um conjunto de mensagens;
+      <code>allow</code> é verdadeiro quando o conjunto está vazio. A aplicação recebe um "não"
+      explicado, útil para o usuário e para a auditoria.
     </p>
 
     <h3>Comparando com o código</h3>
     <p>
-      A mesma regra num serviço Java seria um punhado de <code>if</code> espalhados e repetidos em cada
-      endpoint. No OPA ela é uma política testável (módulo 6), versionada e distribuída (módulo 7).
+      A mesma regra num serviço Java seria um punhado de <code>if</code> espalhados e repetidos em
+      cada endpoint. No OPA ela é uma política testável (módulo 6), versionada e distribuída (módulo
+      7).
     </p>
 
     <app-tabela-endpoints [endpoints]="endpoints" />

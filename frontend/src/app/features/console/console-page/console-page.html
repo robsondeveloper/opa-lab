@@ -1,9 +1,10 @@
 <app-pagina-cabecalho tipo="api" caminho="/v1/console" titulo="Console">
   <p>
-    Chamada livre ao <strong>OPA</strong> ou ao <strong>OpenFGA</strong>, pelo backend. Os bloqueios: nada de apagar
-    todo <code>data</code>, as políticas do lab fora de <code>lab-</code>/<code>teste-</code> nem o store
-    <code>lab</code>, e o caminho precisa começar por <code>/v1</code> ou <code>/health</code> (OPA) e
-    <code>/stores</code> ou <code>/healthz</code> (OpenFGA).
+    Chamada livre ao <strong>OPA</strong> ou ao <strong>OpenFGA</strong>, pelo backend. Os
+    bloqueios: nada de apagar todo <code>data</code>, as políticas do lab fora de
+    <code>lab-</code>/<code>teste-</code> nem o store <code>lab</code>, e o caminho precisa começar
+    por <code>/v1</code> ou <code>/health</code> (OPA) e <code>/stores</code> ou
+    <code>/healthz</code> (OpenFGA).
   </p>
 </app-pagina-cabecalho>
 
@@ -14,10 +15,14 @@
       <ol>
         <li><code>GET /v1/data/lab?pretty=true</code>: dados e regras do lab, num documento só.</li>
         <li><code>POST /v1/query</code> com uma consulta ad hoc (pedidos acima de 400).</li>
-        <li>Tente gravar dentro de <code>data.lab.bundle</code>: o OPA recusa, porque é raiz do bundle.</li>
+        <li>
+          Tente gravar dentro de <code>data.lab.bundle</code>: o OPA recusa, porque é raiz do
+          bundle.
+        </li>
       </ol>
       <p class="observe">
-        <strong>Observe:</strong> o OPA não tem UI. A API é a interface, e a CLI <code>opa</code> é o cliente local.
+        <strong>Observe:</strong> o OPA não tem UI. A API é a interface, e a CLI <code>opa</code> é
+        o cliente local.
       </p>
     </div>
 
@@ -35,11 +40,23 @@
           <legend>Alvo</legend>
           <div class="acoes">
             <label class="campo-check">
-              <input type="radio" name="alvo" value="OPA" [checked]="alvo() === 'OPA'" (change)="trocarAlvo('OPA')" />
+              <input
+                type="radio"
+                name="alvo"
+                value="OPA"
+                [checked]="alvo() === 'OPA'"
+                (change)="trocarAlvo('OPA')"
+              />
               OPA
             </label>
             <label class="campo-check">
-              <input type="radio" name="alvo" value="OPENFGA" [checked]="alvo() === 'OPENFGA'" (change)="trocarAlvo('OPENFGA')" />
+              <input
+                type="radio"
+                name="alvo"
+                value="OPENFGA"
+                [checked]="alvo() === 'OPENFGA'"
+                (change)="trocarAlvo('OPENFGA')"
+              />
               OpenFGA
             </label>
           </div>
@@ -54,17 +71,34 @@
         </label>
         <label class="campo campo--largo">
           <span>Caminho</span>
-          <input type="text" class="mono" [value]="caminho()" (input)="caminho.set(texto($event))" (keydown.enter)="enviar()" />
+          <input
+            type="text"
+            class="mono"
+            [value]="caminho()"
+            (input)="caminho.set(texto($event))"
+            (keydown.enter)="enviar()"
+          />
         </label>
       </div>
       @if (metodo() !== 'GET' && metodo() !== 'DELETE') {
         <label class="campo">
           <span>Corpo (JSON; texto Rego em PUT /v1/policies/…)</span>
-          <textarea class="textarea-mono" rows="6" spellcheck="false" [value]="corpo()" (input)="corpo.set(texto($event))"></textarea>
+          <textarea
+            class="textarea-mono"
+            rows="6"
+            spellcheck="false"
+            [value]="corpo()"
+            (input)="corpo.set(texto($event))"
+          ></textarea>
         </label>
       }
       <div class="acoes acoes--rodape">
-        <button type="button" class="botao botao--primario" (click)="enviar()" [disabled]="ocupado()">
+        <button
+          type="button"
+          class="botao botao--primario"
+          (click)="enviar()"
+          [disabled]="ocupado()"
+        >
           {{ ocupado() ? 'Enviando…' : 'Enviar' }}
         </button>
       </div>
@@ -78,7 +112,10 @@
       @if (resposta(); as r) {
         <div class="resultado" aria-live="polite">
           <span class="resultado__rotulo">
-            Resposta <span class="status-http" [attr.data-faixa]="faixaStatus(r.status)">{{ r.status }}</span>
+            Resposta
+            <span class="status-http" [attr.data-faixa]="faixaStatus(r.status)">{{
+              r.status
+            }}</span>
           </span>
           @if (r.erro) {
             <p class="erro-msg">{{ r.erro }}</p>
@@ -94,7 +131,10 @@
 
     <h3>A API do OPA</h3>
     <ul>
-      <li><code>/v1/data/&lt;caminho&gt;</code>: ler (GET), avaliar com input (POST), gravar (PUT/PATCH) e apagar dados.</li>
+      <li>
+        <code>/v1/data/&lt;caminho&gt;</code>: ler (GET), avaliar com input (POST), gravar
+        (PUT/PATCH) e apagar dados.
+      </li>
       <li><code>/v1/policies/&lt;id&gt;</code>: módulos Rego avulsos (fora dos bundles).</li>
       <li><code>/v1/query</code>: consulta ad hoc, como no REPL.</li>
       <li><code>/v1/compile</code>: avaliação parcial (módulo 9).</li>
@@ -103,17 +143,18 @@
 
     <h3>A API do OpenFGA</h3>
     <p>
-      Tudo pendurado num store: <code>/stores/&#123;id&#125;/authorization-models</code>, <code>/write</code>,
-      <code>/read</code>, <code>/check</code>, <code>/list-objects</code>, <code>/expand</code>. O modelo é imutável: cada
-      mudança cria uma versão nova.
+      Tudo pendurado num store: <code>/stores/&#123;id&#125;/authorization-models</code>,
+      <code>/write</code>, <code>/read</code>, <code>/check</code>, <code>/list-objects</code>,
+      <code>/expand</code>. O modelo é imutável: cada mudança cria uma versão nova.
     </p>
 
     <app-tabela-endpoints [endpoints]="endpoints" />
 
     <div class="callout callout--cuidado">
       <strong>Cuidado</strong>
-      Os dois servidores do lab aceitam escrita sem autenticação, e este console repassa quase tudo. Em produção, a API
-      do OPA fica restrita ao localhost (sidecar) ou exige token, e o OpenFGA exige preshared key ou OIDC.
+      Os dois servidores do lab aceitam escrita sem autenticação, e este console repassa quase tudo.
+      Em produção, a API do OPA fica restrita ao localhost (sidecar) ou exige token, e o OpenFGA
+      exige preshared key ou OIDC.
     </div>
   </aside>
 </div>

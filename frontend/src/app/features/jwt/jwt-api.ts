@@ -1,6 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
-import { AvaliarJwt, ChavesEmissor, DecisaoJwt, EmitirToken, Resultado, TokenEmitido } from '../../core/api/modelos';
+import {
+  AvaliarJwt,
+  ChavesEmissor,
+  DecisaoJwt,
+  EmitirToken,
+  Resultado,
+  TokenEmitido,
+} from '../../core/api/modelos';
 
 @Service()
 export class JwtApi {

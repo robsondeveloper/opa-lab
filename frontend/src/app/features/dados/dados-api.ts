@@ -19,7 +19,10 @@ export class DadosApi {
   }
 
   alterar(usuario: string, departamento: string) {
-    return this.http.put<Resultado<Departamentos>>(`/v1/dados/departamentos/${encodeURIComponent(usuario)}`, { departamento });
+    return this.http.put<Resultado<Departamentos>>(
+      `/v1/dados/departamentos/${encodeURIComponent(usuario)}`,
+      { departamento },
+    );
   }
 
   comparar(usuario: string) {

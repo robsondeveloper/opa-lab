@@ -1,11 +1,15 @@
-<app-pagina-cabecalho tipo="sistema" caminho="/health?bundles" titulo="Aprenda autorização vendo cada decisão">
+<app-pagina-cabecalho
+  tipo="sistema"
+  caminho="/health?bundles"
+  titulo="Aprenda autorização vendo cada decisão"
+>
   <p>
-    O <strong>Open Policy Agent</strong> (OPA) decide se algo é permitido a partir de uma política em
-    <strong>Rego</strong>, de um <code>input</code> e de dados. O <strong>OpenFGA</strong> responde a
-    mesma pergunta por <strong>relacionamentos</strong> (ReBAC). Cada botão chama o backend Quarkus, que
-    fala com os dois por HTTP e roda o binário <code>opa</code>; o terminal no rodapé mostra a
-    requisição exata, o <code>curl</code>, <code>opa</code> ou <code>fga</code> equivalente e quanto
-    tempo levou.
+    O <strong>Open Policy Agent</strong> (OPA) decide se algo é permitido a partir de uma política
+    em <strong>Rego</strong>, de um <code>input</code> e de dados. O
+    <strong>OpenFGA</strong> responde a mesma pergunta por <strong>relacionamentos</strong> (ReBAC).
+    Cada botão chama o backend Quarkus, que fala com os dois por HTTP e roda o binário
+    <code>opa</code>; o terminal no rodapé mostra a requisição exata, o <code>curl</code>,
+    <code>opa</code> ou <code>fga</code> equivalente e quanto tempo levou.
   </p>
 </app-pagina-cabecalho>
 
@@ -25,15 +29,21 @@
         </li>
       </ol>
       <p class="observe">
-        <strong>Observe:</strong> o OPA só fica saudável (<code>/health?bundles</code> = 200) depois de
-        ativar o bundle, uma garantia útil num rollout: nenhum tráfego chega a um OPA sem política.
+        <strong>Observe:</strong> o OPA só fica saudável (<code>/health?bundles</code> = 200) depois
+        de ativar o bundle, uma garantia útil num rollout: nenhum tráfego chega a um OPA sem
+        política.
       </p>
     </div>
 
     <section class="painel" aria-labelledby="titulo-servidor">
       <div class="painel__topo">
         <h2 class="painel__titulo" id="titulo-servidor">OPA e OpenFGA agora</h2>
-        <button type="button" class="botao botao--mini" (click)="carregar()" [disabled]="carregando()">
+        <button
+          type="button"
+          class="botao botao--mini"
+          (click)="carregar()"
+          [disabled]="carregando()"
+        >
           {{ carregando() ? 'Lendo…' : 'Atualizar' }}
         </button>
       </div>
@@ -80,7 +90,8 @@
           <dt>Store do OpenFGA</dt>
           <dd>
             @if (s.openfga.storeId) {
-              <code>{{ s.openfga.storeId }}</code> · modelo <code>{{ s.openfga.modeloId ?? '—' }}</code>
+              <code>{{ s.openfga.storeId }}</code> · modelo
+              <code>{{ s.openfga.modeloId ?? '—' }}</code>
             } @else {
               sem store <code>lab</code> (use <em>Preparar</em>)
             }
@@ -96,7 +107,9 @@
             <strong>O OPA recusou a última revisão e manteve a anterior:</strong>
             <ul>
               @for (e of s.opa.bundle.erros; track $index) {
-                <li><code>{{ e.codigo }}</code> {{ e.mensagem }}</li>
+                <li>
+                  <code>{{ e.codigo }}</code> {{ e.mensagem }}
+                </li>
               }
             </ul>
           </div>
@@ -107,7 +120,9 @@
             <h3 class="subtitulo">Políticas pela API REST</h3>
             <ul class="chips">
               @for (p of politicas().api; track p.id) {
-                <li class="chip">{{ p.id }} <span class="fraco">· {{ p.linhas }} linhas</span></li>
+                <li class="chip">
+                  {{ p.id }} <span class="fraco">· {{ p.linhas }} linhas</span>
+                </li>
               } @empty {
                 <li class="fraco">nenhuma (use <em>Preparar</em>)</li>
               }
@@ -124,7 +139,10 @@
             </ul>
           </div>
         </div>
-        <app-visor-json [valor]="s.opa.config" rotulo="Configuração ativa do OPA (GET /v1/config)" />
+        <app-visor-json
+          [valor]="s.opa.config"
+          rotulo="Configuração ativa do OPA (GET /v1/config)"
+        />
       } @else if (!erro()) {
         <p class="vazio">Lendo o estado do OPA e do OpenFGA…</p>
       }
@@ -136,18 +154,37 @@
       </div>
 
       <div class="acoes acoes--rodape">
-        <button type="button" class="botao botao--primario" (click)="preparar()" [disabled]="ocupado()">
+        <button
+          type="button"
+          class="botao botao--primario"
+          (click)="preparar()"
+          [disabled]="ocupado()"
+        >
           {{ ocupado() ? 'Trabalhando…' : 'Preparar' }}
         </button>
         @if (confirmandoRecriar()) {
-          <button type="button" class="botao botao--perigo-cheio" (click)="recriar()" [disabled]="ocupado()">
+          <button
+            type="button"
+            class="botao botao--perigo-cheio"
+            (click)="recriar()"
+            [disabled]="ocupado()"
+          >
             Confirmar: apagar o que é do lab e recriar
           </button>
-          <button type="button" class="botao botao--fantasma" (click)="confirmandoRecriar.set(false)">
+          <button
+            type="button"
+            class="botao botao--fantasma"
+            (click)="confirmandoRecriar.set(false)"
+          >
             Cancelar
           </button>
         } @else {
-          <button type="button" class="botao botao--perigo" (click)="recriar()" [disabled]="ocupado()">
+          <button
+            type="button"
+            class="botao botao--perigo"
+            (click)="recriar()"
+            [disabled]="ocupado()"
+          >
             Recriar do zero
           </button>
         }
@@ -155,8 +192,9 @@
       @if (confirmandoRecriar()) {
         <p class="aviso-msg">
           Isso apaga as políticas <code>lab-*</code> e <code>teste-*</code>, os documentos
-          <code>data.lab.dados</code> e <code>data.lab.config</code>, o espaço de trabalho do bundle, os
-          decision logs recebidos e o store <code>lab</code> do OpenFGA. Depois tudo é criado de novo.
+          <code>data.lab.dados</code> e <code>data.lab.config</code>, o espaço de trabalho do
+          bundle, os decision logs recebidos e o store <code>lab</code> do OpenFGA. Depois tudo é
+          criado de novo.
         </p>
       }
 
@@ -165,7 +203,10 @@
           <div class="ok-msg passos-preparacao">
             <strong>{{ p.titulo }}: {{ p.dados.passos.length }} passos</strong>
             @if (resumoPreparacao(); as r) {
-              <span> · {{ r.criados }} criados, {{ r.atualizados }} atualizados, {{ r.existiam }} já existiam</span>
+              <span>
+                · {{ r.criados }} criados, {{ r.atualizados }} atualizados, {{ r.existiam }} já
+                existiam</span
+              >
             }
             <ul>
               @for (passo of p.dados.passos; track $index) {
@@ -188,7 +229,9 @@
     <section class="painel" aria-labelledby="titulo-credenciais">
       <div class="painel__topo">
         <h2 class="painel__titulo" id="titulo-credenciais">Endereços, personas e comandos</h2>
-        <span class="painel__nota">sem senhas: o OPA e o OpenFGA do lab rodam sem autenticação</span>
+        <span class="painel__nota"
+          >sem senhas: o OPA e o OpenFGA do lab rodam sem autenticação</span
+        >
       </div>
       @if (credenciais(); as c) {
         <h3 class="subtitulo">Endereços</h3>
@@ -196,7 +239,9 @@
           @for (e of c.enderecos; track e.url) {
             <li>
               <span>{{ e.nome }}</span>
-              <a [href]="e.url" target="_blank" rel="noopener"><code>{{ e.url }}</code></a>
+              <a [href]="e.url" target="_blank" rel="noopener"
+                ><code>{{ e.url }}</code></a
+              >
             </li>
           }
         </ul>
@@ -214,8 +259,12 @@
           <tbody>
             @for (p of c.personas; track p.usuario) {
               <tr>
-                <td><strong>{{ p.usuario }}</strong></td>
-                <td><code>{{ p.papeis.join(', ') }}</code></td>
+                <td>
+                  <strong>{{ p.usuario }}</strong>
+                </td>
+                <td>
+                  <code>{{ p.papeis.join(', ') }}</code>
+                </td>
                 <td>{{ p.departamento ?? '—' }}</td>
                 <td>{{ p.descricao }}</td>
               </tr>
@@ -260,42 +309,43 @@
 
     <h3>Autorização desacoplada</h3>
     <p>
-      Em vez de espalhar <code>if (usuario.isGerente())</code> pelo código, a aplicação pergunta a um
-      <strong>ponto de decisão</strong> (PDP): "este usuário pode fazer esta ação neste recurso?". A
-      aplicação é o ponto de aplicação (PEP): ela só cumpre a resposta. Mudar a regra vira mudar a
-      política, sem novo deploy da aplicação.
+      Em vez de espalhar <code>if (usuario.isGerente())</code> pelo código, a aplicação pergunta a
+      um <strong>ponto de decisão</strong> (PDP): "este usuário pode fazer esta ação neste
+      recurso?". A aplicação é o ponto de aplicação (PEP): ela só cumpre a resposta. Mudar a regra
+      vira mudar a política, sem novo deploy da aplicação.
     </p>
 
     <h3>OPA: política como código</h3>
     <p>
       O OPA avalia uma consulta (<code>data.lab.api.decisao</code>) sobre três coisas: a
-      <strong>política</strong> (módulos Rego), o <strong>input</strong> (o pedido: quem, o quê, quando)
-      e os <strong>dados</strong> (<code>data.*</code>: departamentos, donos, parâmetros). A resposta é um
-      JSON qualquer, não só sim ou não.
+      <strong>política</strong> (módulos Rego), o <strong>input</strong> (o pedido: quem, o quê,
+      quando) e os <strong>dados</strong> (<code>data.*</code>: departamentos, donos, parâmetros). A
+      resposta é um JSON qualquer, não só sim ou não.
     </p>
 
     <h3>Bundles e o plano de controle</h3>
     <p>
-      Aqui o backend faz o papel de <strong>plano de controle</strong>: serve o bundle assinado que o OPA
-      baixa a cada 10–20 s, recebe os decision logs e o status. É o mesmo desenho de um OPA ao lado de
-      cada serviço (sidecar) com um servidor central de políticas.
+      Aqui o backend faz o papel de <strong>plano de controle</strong>: serve o bundle assinado que
+      o OPA baixa a cada 10–20 s, recebe os decision logs e o status. É o mesmo desenho de um OPA ao
+      lado de cada serviço (sidecar) com um servidor central de políticas.
     </p>
 
     <h3>OpenFGA: autorização por relacionamento</h3>
     <p>
-      Inspirado no Zanzibar do Google: em vez de regras, o OpenFGA guarda <strong>tuplas</strong>
-      (<code>user:ana owner folder:loja</code>) e um modelo que diz como as relações se herdam. A
-      pergunta "carla pode ver o balanço?" vira uma busca no grafo.
+      Inspirado no Zanzibar do Google: em vez de regras, o OpenFGA guarda
+      <strong>tuplas</strong> (<code>user:ana owner folder:loja</code>) e um modelo que diz como as
+      relações se herdam. A pergunta "carla pode ver o balanço?" vira uma busca no grafo.
     </p>
 
     <app-tabela-endpoints [endpoints]="endpoints" />
 
     <div class="callout callout--cuidado">
       <strong>Cuidado</strong>
-      O OPA do lab roda com <code>--authentication=off</code> e o OpenFGA com <code>authn none</code>: qualquer
-      processo na máquina pode trocar políticas e tuplas. As portas só escutam em <code>127.0.0.1</code>. Em
-      produção: TLS, token ou mTLS na API do OPA (<code>--authentication=token</code> +
-      <code>system.authz</code>), preshared key ou OIDC no OpenFGA e um datastore persistente (Postgres).
+      O OPA do lab roda com <code>--authentication=off</code> e o OpenFGA com
+      <code>authn none</code>: qualquer processo na máquina pode trocar políticas e tuplas. As
+      portas só escutam em <code>127.0.0.1</code>. Em produção: TLS, token ou mTLS na API do OPA
+      (<code>--authentication=token</code> + <code>system.authz</code>), preshared key ou OIDC no
+      OpenFGA e um datastore persistente (Postgres).
     </div>
   </aside>
 </div>

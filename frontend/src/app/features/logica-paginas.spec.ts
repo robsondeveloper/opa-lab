@@ -35,9 +35,15 @@ describe('lógica das telas', () => {
   });
 
   it('trocarDepartamentoNoBundle muda só o departamento e preserva o resto', () => {
-    const original = JSON.stringify({ departamentos: { ana: 'gerencia', bruno: 'vendas' }, loja: { vip: 10 } });
+    const original = JSON.stringify({
+      departamentos: { ana: 'gerencia', bruno: 'vendas' },
+      loja: { vip: 10 },
+    });
     const novo = JSON.parse(trocarDepartamentoNoBundle(original, 'bruno', 'logistica'));
-    expect(novo).toEqual({ departamentos: { ana: 'gerencia', bruno: 'logistica' }, loja: { vip: 10 } });
+    expect(novo).toEqual({
+      departamentos: { ana: 'gerencia', bruno: 'logistica' },
+      loja: { vip: 10 },
+    });
   });
 
   it('linhasComCobertura numera a partir de 1 e marca as não cobertas', () => {
@@ -49,22 +55,41 @@ describe('lógica das telas', () => {
 
   it('juntarDecisoes remove repetidas e ordena das mais recentes', () => {
     const aoVivo = [decisao('b', '2026-12-12T10:00:02Z')];
-    const lidas = [decisao('a', '2026-12-12T10:00:01Z'), decisao('b', '2026-12-12T10:00:02Z'), decisao('c', '2026-12-12T10:00:03Z')];
+    const lidas = [
+      decisao('a', '2026-12-12T10:00:01Z'),
+      decisao('b', '2026-12-12T10:00:02Z'),
+      decisao('c', '2026-12-12T10:00:03Z'),
+    ];
     expect(juntarDecisoes(aoVivo, lidas).map((d) => d.decisionId)).toEqual(['c', 'b', 'a']);
   });
 
   it('resumoResultado explica allow e motivos, e trata indefinido', () => {
     expect(resumoResultado({ allow: true, motivos: [] })).toBe('permitido');
-    expect(resumoResultado({ allow: false, motivos: ['dono', 'horário'] })).toBe('negado: dono; horário');
+    expect(resumoResultado({ allow: false, motivos: ['dono', 'horário'] })).toBe(
+      'negado: dono; horário',
+    );
     expect(resumoResultado(undefined)).toBe('indefinido');
     expect(resumoResultado('x'.repeat(100)).endsWith('…')).toBe(true);
   });
 
   it('corpoInvalido exige JSON, exceto no PUT de política', () => {
-    expect(corpoInvalido({ alvo: 'OPA', metodo: 'POST', caminho: '/v1/query', corpo: '{"query":"1"}' })).toBeNull();
-    expect(corpoInvalido({ alvo: 'OPA', metodo: 'POST', caminho: '/v1/query', corpo: '{' })).toContain('JSON');
-    expect(corpoInvalido({ alvo: 'OPA', metodo: 'PUT', caminho: '/v1/policies/teste-x', corpo: 'package teste' })).toBeNull();
-    expect(corpoInvalido({ alvo: 'OPENFGA', metodo: 'GET', caminho: '/stores', corpo: null })).toBeNull();
+    expect(
+      corpoInvalido({ alvo: 'OPA', metodo: 'POST', caminho: '/v1/query', corpo: '{"query":"1"}' }),
+    ).toBeNull();
+    expect(
+      corpoInvalido({ alvo: 'OPA', metodo: 'POST', caminho: '/v1/query', corpo: '{' }),
+    ).toContain('JSON');
+    expect(
+      corpoInvalido({
+        alvo: 'OPA',
+        metodo: 'PUT',
+        caminho: '/v1/policies/teste-x',
+        corpo: 'package teste',
+      }),
+    ).toBeNull();
+    expect(
+      corpoInvalido({ alvo: 'OPENFGA', metodo: 'GET', caminho: '/stores', corpo: null }),
+    ).toBeNull();
   });
 
   it('mesmaTupla compara os três campos', () => {

@@ -37,7 +37,7 @@ export class RegoPage {
   protected readonly endpoints: EndpointDoc[] = [
     {
       endpoint: 'PUT /v1/policies/lab-rego',
-      cli: "curl -s -X PUT http://localhost:28181/v1/policies/lab-rego --data-binary @politica.rego",
+      cli: 'curl -s -X PUT http://localhost:28181/v1/policies/lab-rego --data-binary @politica.rego',
       descricao: 'Grava (e compila) o módulo. Erro de sintaxe volta 400 com linha e coluna.',
     },
     {
@@ -72,17 +72,23 @@ export class RegoPage {
     }
     this.ocupado.set(true);
     this.erro.set(null);
-    this.api.avaliar({ politica: this.politica(), input: lido.valor, regra: this.regra().trim() || 'allow' }).subscribe({
-      next: (r) => {
-        this.avaliacao.set(r.dados);
-        this.ocupado.set(false);
-      },
-      error: (e) => {
-        this.avaliacao.set(null);
-        this.erro.set(mensagemDeErro(e));
-        this.ocupado.set(false);
-      },
-    });
+    this.api
+      .avaliar({
+        politica: this.politica(),
+        input: lido.valor,
+        regra: this.regra().trim() || 'allow',
+      })
+      .subscribe({
+        next: (r) => {
+          this.avaliacao.set(r.dados);
+          this.ocupado.set(false);
+        },
+        error: (e) => {
+          this.avaliacao.set(null);
+          this.erro.set(mensagemDeErro(e));
+          this.ocupado.set(false);
+        },
+      });
   }
 
   protected restaurar(): void {

@@ -1,6 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { ArquivoBundle, Formatacao, ResultadoTestes, SaidaProcesso } from '../../../core/api/modelos';
+import {
+  ArquivoBundle,
+  Formatacao,
+  ResultadoTestes,
+  SaidaProcesso,
+} from '../../../core/api/modelos';
 import { mensagemDeErro } from '../../../core/util/erros';
 import { formatarDuracao } from '../../../core/util/formatos';
 import { PaginaCabecalho } from '../../../shared/ui/pagina-cabecalho/pagina-cabecalho';
@@ -14,7 +19,10 @@ export interface LinhaCodigo {
 }
 
 /** Numera o arquivo e marca as linhas que nenhum teste executou. */
-export function linhasComCobertura(conteudo: string, naoCobertas: readonly number[]): LinhaCodigo[] {
+export function linhasComCobertura(
+  conteudo: string,
+  naoCobertas: readonly number[],
+): LinhaCodigo[] {
   const faltam = new Set(naoCobertas);
   return conteudo
     .replace(/\n$/, '')
@@ -51,18 +59,24 @@ export class TestesPage {
     return arquivo ? linhasComCobertura(arquivo.conteudo, cobertura?.naoCobertas ?? []) : [];
   });
 
-  protected readonly modificados = computed(() => this.arquivos().filter((a) => a.modificado).map((a) => a.caminho));
+  protected readonly modificados = computed(() =>
+    this.arquivos()
+      .filter((a) => a.modificado)
+      .map((a) => a.caminho),
+  );
 
   protected readonly endpoints: EndpointDoc[] = [
     {
       endpoint: 'opa test --coverage',
       cli: 'docker run --rm -v "$PWD/bundle:/w/bundle" -w /w openpolicyagent/opa:1.23.2 test -v --coverage bundle',
-      descricao: 'Roda toda regra test_* dos *_test.rego. --coverage diz quais linhas foram executadas.',
+      descricao:
+        'Roda toda regra test_* dos *_test.rego. --coverage diz quais linhas foram executadas.',
     },
     {
       endpoint: 'opa check --strict',
       cli: 'docker run --rm -v "$PWD/bundle:/w/bundle" -w /w openpolicyagent/opa:1.23.2 check --strict bundle',
-      descricao: 'Compila sem avaliar; o modo estrito recusa variáveis não usadas, imports duplicados e afins.',
+      descricao:
+        'Compila sem avaliar; o modo estrito recusa variáveis não usadas, imports duplicados e afins.',
     },
     {
       endpoint: 'opa fmt',
@@ -76,15 +90,22 @@ export class TestesPage {
   }
 
   private carregar(): void {
-    this.api.bundle().subscribe({ next: (r) => this.arquivos.set(r.dados.arquivos), error: (e) => this.erro.set(mensagemDeErro(e)) });
+    this.api.bundle().subscribe({
+      next: (r) => this.arquivos.set(r.dados.arquivos),
+      error: (e) => this.erro.set(mensagemDeErro(e)),
+    });
   }
 
   protected rodarTestes(): Promise<void> {
-    return this.executar(async () => this.testes.set((await firstValueFrom(this.api.executar())).dados));
+    return this.executar(async () =>
+      this.testes.set((await firstValueFrom(this.api.executar())).dados),
+    );
   }
 
   protected rodarCheck(): Promise<void> {
-    return this.executar(async () => this.check.set((await firstValueFrom(this.api.check())).dados));
+    return this.executar(async () =>
+      this.check.set((await firstValueFrom(this.api.check())).dados),
+    );
   }
 
   protected rodarFmt(): Promise<void> {
@@ -93,14 +114,21 @@ export class TestesPage {
 
   /** Roteiro 2: muda o desconto VIP esperado num teste, que passa a falhar. */
   protected quebrarTeste(): Promise<void> {
-    return this.editar(LOJA_TESTE, (c) => c.replace('desconto == 10', 'desconto == 99'),
-      'O teste test_desconto_vip agora espera 99 de desconto. Rode os testes.');
+    return this.editar(
+      LOJA_TESTE,
+      (c) => c.replace('desconto == 10', 'desconto == 99'),
+      'O teste test_desconto_vip agora espera 99 de desconto. Rode os testes.',
+    );
   }
 
   /** Roteiro 3: espaços a mais numa regra, que o fmt vai apontar. */
   protected desformatar(): Promise<void> {
-    return this.editar(LOJA, (c) => c.replace('frete_gratis if input.cliente.vip', 'frete_gratis   if    input.cliente.vip'),
-      'loja.rego ganhou espaços a mais. Rode o fmt.');
+    return this.editar(
+      LOJA,
+      (c) =>
+        c.replace('frete_gratis if input.cliente.vip', 'frete_gratis   if    input.cliente.vip'),
+      'loja.rego ganhou espaços a mais. Rode o fmt.',
+    );
   }
 
   protected restaurar(): Promise<void> {
@@ -110,12 +138,17 @@ export class TestesPage {
     });
   }
 
-  private editar(caminho: string, trocar: (conteudo: string) => string, mensagem: string): Promise<void> {
+  private editar(
+    caminho: string,
+    trocar: (conteudo: string) => string,
+    mensagem: string,
+  ): Promise<void> {
     return this.executar(async () => {
       const arquivo = this.arquivos().find((a) => a.caminho === caminho);
       if (!arquivo) throw new Error(`${caminho} não está no espaço de trabalho`);
       const novo = trocar(arquivo.conteudo);
-      if (novo === arquivo.conteudo) throw new Error('O trecho esperado não está mais no arquivo: use Restaurar.');
+      if (novo === arquivo.conteudo)
+        throw new Error('O trecho esperado não está mais no arquivo: use Restaurar.');
       await firstValueFrom(this.api.salvar(caminho, novo));
       this.carregar();
       this.aviso.set(mensagem);

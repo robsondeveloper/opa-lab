@@ -1,9 +1,13 @@
-<app-pagina-cabecalho tipo="decisao" caminho="POST /v1/opa/logs" titulo="Decision logs e explicação">
+<app-pagina-cabecalho
+  tipo="decisao"
+  caminho="POST /v1/opa/logs"
+  titulo="Decision logs e explicação"
+>
   <p>
-    Cada decisão do OPA vira um <strong>decision log</strong>: <code>decision_id</code>, caminho consultado,
-    <code>input</code>, <code>result</code>, a <strong>revisão do bundle</strong> ativa e métricas. O OPA envia os
-    logs em lotes ao backend, como o log de auditoria do OpenBao; a máscara (<code>system.log.mask</code>) apaga
-    campos sensíveis antes do envio.
+    Cada decisão do OPA vira um <strong>decision log</strong>: <code>decision_id</code>, caminho
+    consultado, <code>input</code>, <code>result</code>, a <strong>revisão do bundle</strong> ativa
+    e métricas. O OPA envia os logs em lotes ao backend, como o log de auditoria do OpenBao; a
+    máscara (<code>system.log.mask</code>) apaga campos sensíveis antes do envio.
   </p>
 </app-pagina-cabecalho>
 
@@ -12,12 +16,22 @@
     <div class="callout">
       <strong>Experimente</strong>
       <ol>
-        <li>Clique em <em>Fazer três decisões</em> (ou decida no módulo 3) e veja-as chegar em lote, em 5 a 10 s.</li>
-        <li>Ligue a máscara e repita: <code>senha</code> e <code>cartao</code> somem do input e aparecem em <code>erased</code>.</li>
-        <li>Clique em <em>Negação com trace</em> e leia o <code>explain=full</code>: onde a regra deixou de casar.</li>
+        <li>
+          Clique em <em>Fazer três decisões</em> (ou decida no módulo 3) e veja-as chegar em lote,
+          em 5 a 10 s.
+        </li>
+        <li>
+          Ligue a máscara e repita: <code>senha</code> e <code>cartao</code> somem do input e
+          aparecem em <code>erased</code>.
+        </li>
+        <li>
+          Clique em <em>Negação com trace</em> e leia o <code>explain=full</code>: onde a regra
+          deixou de casar.
+        </li>
       </ol>
       <p class="observe">
-        <strong>Observe:</strong> o log tem a revisão da política, então dá para provar <strong>qual versão</strong>
+        <strong>Observe:</strong> o log tem a revisão da política, então dá para provar
+        <strong>qual versão</strong>
         decidiu, mesmo meses depois.
       </p>
     </div>
@@ -33,15 +47,34 @@
         </span>
       </div>
       <div class="acoes">
-        <button type="button" class="botao botao--primario" (click)="tresDecisoes()" [disabled]="ocupado()">Fazer três decisões</button>
-        <button type="button" class="botao" (click)="alternarMascara()" [disabled]="ocupado()" [attr.aria-pressed]="mascaramento()">
+        <button
+          type="button"
+          class="botao botao--primario"
+          (click)="tresDecisoes()"
+          [disabled]="ocupado()"
+        >
+          Fazer três decisões
+        </button>
+        <button
+          type="button"
+          class="botao"
+          (click)="alternarMascara()"
+          [disabled]="ocupado()"
+          [attr.aria-pressed]="mascaramento()"
+        >
           {{ mascaramento() ? 'Desligar a máscara' : 'Ligar a máscara' }}
         </button>
-        <button type="button" class="botao" (click)="negacaoComTrace()" [disabled]="ocupado()">Negação com trace</button>
-        <button type="button" class="botao botao--mini botao--fantasma" (click)="carregar()">Atualizar</button>
+        <button type="button" class="botao" (click)="negacaoComTrace()" [disabled]="ocupado()">
+          Negação com trace
+        </button>
+        <button type="button" class="botao botao--mini botao--fantasma" (click)="carregar()">
+          Atualizar
+        </button>
       </div>
       <p class="painel__nota">
-        Máscara <strong>{{ mascaramento() ? 'ligada' : 'desligada' }}</strong> (<code>data.lab.dados.log.mascarar</code>).
+        Máscara
+        <strong>{{ mascaramento() ? 'ligada' : 'desligada' }}</strong>
+        (<code>data.lab.dados.log.mascarar</code>).
       </p>
 
       <div class="mensagens" aria-live="polite">
@@ -70,7 +103,9 @@
               @for (d of decisoes(); track d.decisionId) {
                 <tr>
                   <td>{{ formatarData(d.quando) }}</td>
-                  <td><code>{{ d.caminho ?? '—' }}</code></td>
+                  <td>
+                    <code>{{ d.caminho ?? '—' }}</code>
+                  </td>
                   <td class="mono">{{ d.revisoes['lab'] ?? '—' }}</td>
                   <td>{{ resumoResultado(d.resultado) }}</td>
                   <td>
@@ -85,7 +120,9 @@
                       type="button"
                       class="botao botao--mini"
                       [attr.aria-pressed]="selecionada() === d.decisionId"
-                      (click)="selecionada.set(selecionada() === d.decisionId ? null : d.decisionId)"
+                      (click)="
+                        selecionada.set(selecionada() === d.decisionId ? null : d.decisionId)
+                      "
                     >
                       Ver
                     </button>
@@ -96,7 +133,9 @@
           </table>
         </div>
       } @else {
-        <p class="vazio">Nenhuma decisão recebida ainda. Faça algumas e espere o lote (5 a 10 s).</p>
+        <p class="vazio">
+          Nenhuma decisão recebida ainda. Faça algumas e espere o lote (5 a 10 s).
+        </p>
       }
 
       @if (detalhe(); as d) {
@@ -104,11 +143,17 @@
           <span class="resultado__rotulo">decision_id {{ d.decisionId }}</span>
           <dl class="pares">
             <dt>Caminho</dt>
-            <dd><code>data.{{ (d.caminho ?? '').split('/').join('.') }}</code></dd>
+            <dd>
+              <code>data.{{ (d.caminho ?? '').split('/').join('.') }}</code>
+            </dd>
             <dt>Revisão do bundle</dt>
-            <dd><code>{{ d.revisoes['lab'] ?? '—' }}</code></dd>
+            <dd>
+              <code>{{ d.revisoes['lab'] ?? '—' }}</code>
+            </dd>
             <dt>Pedido feito por</dt>
-            <dd><code>{{ d.requisitadoPor ?? '—' }}</code></dd>
+            <dd>
+              <code>{{ d.requisitadoPor ?? '—' }}</code>
+            </dd>
             <dt>Removidos pela máscara (erased)</dt>
             <dd>{{ d.removidos.join(', ') || 'nada' }}</dd>
           </dl>
@@ -151,30 +196,31 @@
 
     <h3>Auditoria fora do caminho crítico</h3>
     <p>
-      O OPA responde a decisão na hora e guarda o log num buffer; um plugin envia os lotes depois (aqui a cada 5–10
-      s, com gzip). Se o receptor cair, o buffer segura até o limite configurado.
+      O OPA responde a decisão na hora e guarda o log num buffer; um plugin envia os lotes depois
+      (aqui a cada 5–10 s, com gzip). Se o receptor cair, o buffer segura até o limite configurado.
     </p>
 
     <h3>Mascarar e descartar</h3>
     <p>
       Antes de enviar, o OPA avalia <code>data.system.log.mask</code> (caminhos JSON a apagar, como
-      <code>/input/senha</code>) e <code>data.system.log.drop</code> (descartar o evento inteiro). As duas regras são
-      Rego: dependem do próprio evento e de dados.
+      <code>/input/senha</code>) e <code>data.system.log.drop</code> (descartar o evento inteiro).
+      As duas regras são Rego: dependem do próprio evento e de dados.
     </p>
 
     <h3>Explicação e métricas</h3>
     <p>
-      <code>?explain=full</code> devolve o trace da avaliação, <code>?metrics=true</code> os tempos de cada etapa e
-      <code>?provenance=true</code> a versão do OPA e a revisão dos bundles. São parâmetros por requisição, úteis para
-      depurar sem mudar a configuração.
+      <code>?explain=full</code> devolve o trace da avaliação, <code>?metrics=true</code> os tempos
+      de cada etapa e <code>?provenance=true</code> a versão do OPA e a revisão dos bundles. São
+      parâmetros por requisição, úteis para depurar sem mudar a configuração.
     </p>
 
     <app-tabela-endpoints [endpoints]="endpoints" />
 
     <div class="callout callout--cuidado">
       <strong>Cuidado</strong>
-      Decision logs carregam o input inteiro: dados pessoais e segredos aparecem se não forem mascarados. Em produção,
-      defina a máscara antes de ligar o envio e guarde os logs num destino com controle de acesso e retenção.
+      Decision logs carregam o input inteiro: dados pessoais e segredos aparecem se não forem
+      mascarados. Em produção, defina a máscara antes de ligar o envio e guarde os logs num destino
+      com controle de acesso e retenção.
     </div>
   </aside>
 </div>

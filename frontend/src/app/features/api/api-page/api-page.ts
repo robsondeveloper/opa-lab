@@ -18,11 +18,26 @@ interface DecisaoFeita {
 
 /** Os passos do roteiro como botões: cada um preenche o formulário e decide. */
 export const CENARIOS: readonly Cenario[] = [
-  { rotulo: 'carla lê o próprio pedido', pedido: { usuario: 'carla', metodo: 'GET', caminho: '/pedidos/101', hora: 10 } },
-  { rotulo: 'carla lê o pedido de outra pessoa', pedido: { usuario: 'carla', metodo: 'GET', caminho: '/pedidos/103', hora: 10 } },
-  { rotulo: 'bruno cancela às 20h', pedido: { usuario: 'bruno', metodo: 'DELETE', caminho: '/pedidos/101', hora: 20 } },
-  { rotulo: 'bruno cancela às 10h', pedido: { usuario: 'bruno', metodo: 'DELETE', caminho: '/pedidos/101', hora: 10 } },
-  { rotulo: 'ana apaga às 23h', pedido: { usuario: 'ana', metodo: 'DELETE', caminho: '/pedidos/104', hora: 23 } },
+  {
+    rotulo: 'carla lê o próprio pedido',
+    pedido: { usuario: 'carla', metodo: 'GET', caminho: '/pedidos/101', hora: 10 },
+  },
+  {
+    rotulo: 'carla lê o pedido de outra pessoa',
+    pedido: { usuario: 'carla', metodo: 'GET', caminho: '/pedidos/103', hora: 10 },
+  },
+  {
+    rotulo: 'bruno cancela às 20h',
+    pedido: { usuario: 'bruno', metodo: 'DELETE', caminho: '/pedidos/101', hora: 20 },
+  },
+  {
+    rotulo: 'bruno cancela às 10h',
+    pedido: { usuario: 'bruno', metodo: 'DELETE', caminho: '/pedidos/101', hora: 10 },
+  },
+  {
+    rotulo: 'ana apaga às 23h',
+    pedido: { usuario: 'ana', metodo: 'DELETE', caminho: '/pedidos/104', hora: 23 },
+  },
 ];
 
 @Component({
@@ -54,13 +69,14 @@ export class ApiPage {
   protected readonly endpoints: EndpointDoc[] = [
     {
       endpoint: 'POST /v1/data/lab/api/decisao',
-      cli: "curl -s -X POST http://localhost:28181/v1/data/lab/api/decisao -d '{\"input\":{\"metodo\":\"GET\",\"caminho\":[\"pedidos\",\"101\"],\"usuario\":{\"nome\":\"carla\",\"papeis\":[\"cliente\"]},\"hora\":10}}'",
+      cli: 'curl -s -X POST http://localhost:28181/v1/data/lab/api/decisao -d \'{"input":{"metodo":"GET","caminho":["pedidos","101"],"usuario":{"nome":"carla","papeis":["cliente"]},"hora":10}}\'',
       descricao: 'Decisão completa: allow e motivos[] (as mensagens de negação).',
     },
     {
       endpoint: 'GET /v1/data/lab/dados',
       cli: 'curl -s http://localhost:28181/v1/data/lab/dados',
-      descricao: 'Os dados que a política consulta além do input: departamentos, horário e pedidos.',
+      descricao:
+        'Os dados que a política consulta além do input: departamentos, horário e pedidos.',
     },
     {
       endpoint: '?explain=full · ?provenance=true',

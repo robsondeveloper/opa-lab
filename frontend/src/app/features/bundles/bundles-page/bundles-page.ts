@@ -1,7 +1,12 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { EventosOpa } from '../../../core/api/eventos-opa';
-import { AvaliacaoBundle, EstadoBundle, ModoPublicacao, Publicacao } from '../../../core/api/modelos';
+import {
+  AvaliacaoBundle,
+  EstadoBundle,
+  ModoPublicacao,
+  Publicacao,
+} from '../../../core/api/modelos';
 import { lerInput } from '../../../core/util/entrada-json';
 import { mensagemDeErro } from '../../../core/util/erros';
 import { formatarData, formatarJson } from '../../../core/util/formatos';
@@ -49,8 +54,12 @@ export class BundlesPage {
   protected readonly formatarData = formatarData;
   protected readonly formatarJson = formatarJson;
 
-  protected readonly arquivo = computed(() => this.estado()?.arquivos.find((a) => a.caminho === this.selecionado()) ?? null);
-  protected readonly alterado = computed(() => this.arquivo() !== null && this.arquivo()?.conteudo !== this.conteudo());
+  protected readonly arquivo = computed(
+    () => this.estado()?.arquivos.find((a) => a.caminho === this.selecionado()) ?? null,
+  );
+  protected readonly alterado = computed(
+    () => this.arquivo() !== null && this.arquivo()?.conteudo !== this.conteudo(),
+  );
   protected readonly ativaIgualPublicada = computed(() => {
     const e = this.estado();
     return !!e && !!e.revisaoPublicada && e.revisaoPublicada === e.revisaoAtiva;
@@ -65,7 +74,8 @@ export class BundlesPage {
     {
       endpoint: 'GET /v1/opa/bundles/lab.tar.gz (backend)',
       cli: 'curl -s -o lab.tar.gz -D - http://localhost:28380/v1/opa/bundles/lab.tar.gz',
-      descricao: 'O que o OPA baixa a cada 10–20 s. Com If-None-Match igual ao ETag, a resposta é 304.',
+      descricao:
+        'O que o OPA baixa a cada 10–20 s. Com If-None-Match igual ao ETag, a resposta é 304.',
     },
     {
       endpoint: 'GET /v1/status',
@@ -119,7 +129,8 @@ export class BundlesPage {
 
   protected publicar(modo: ModoPublicacao): Promise<void> {
     return this.executar(async () => {
-      if (this.alterado()) await firstValueFrom(this.api.salvar(this.selecionado(), this.conteudo()));
+      if (this.alterado())
+        await firstValueFrom(this.api.salvar(this.selecionado(), this.conteudo()));
       const r = await firstValueFrom(this.api.publicar(modo));
       this.ultimaPublicacao.set(r.dados);
       this.aviso.set(r.dados.mensagem);
@@ -137,8 +148,13 @@ export class BundlesPage {
       this.api.estado().subscribe({
         next: (r) => {
           this.estado.set(r.dados);
-          const recusada = (r.dados.status?.erros.length ?? 0) > 0 && r.dados.revisaoAtiva !== revisao;
-          if (r.dados.revisaoAtiva === revisao || recusada || Date.now() - inicio > LIMITE_ESPERA_MS) {
+          const recusada =
+            (r.dados.status?.erros.length ?? 0) > 0 && r.dados.revisaoAtiva !== revisao;
+          if (
+            r.dados.revisaoAtiva === revisao ||
+            recusada ||
+            Date.now() - inicio > LIMITE_ESPERA_MS
+          ) {
             this.pararEspera();
           }
         },
@@ -159,7 +175,9 @@ export class BundlesPage {
       this.erro.set(lido.erro);
       return Promise.resolve();
     }
-    return this.executar(async () => this.avaliacao.set((await firstValueFrom(this.api.avaliar(lido.valor))).dados));
+    return this.executar(async () =>
+      this.avaliacao.set((await firstValueFrom(this.api.avaliar(lido.valor))).dados),
+    );
   }
 
   private async executar(acao: () => Promise<void>): Promise<void> {

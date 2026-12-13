@@ -12,7 +12,10 @@ interface Exemplo {
 }
 
 export const EXEMPLOS: readonly Exemplo[] = [
-  { rotulo: 'Todo data.lab', pedido: { alvo: 'OPA', metodo: 'GET', caminho: '/v1/data/lab?pretty=true' } },
+  {
+    rotulo: 'Todo data.lab',
+    pedido: { alvo: 'OPA', metodo: 'GET', caminho: '/v1/data/lab?pretty=true' },
+  },
   {
     rotulo: 'Consulta ad hoc',
     pedido: {
@@ -22,7 +25,10 @@ export const EXEMPLOS: readonly Exemplo[] = [
       corpo: '{\n  "query": "some id, p in data.lab.dados.pedidos; p.valor > 400"\n}',
     },
   },
-  { rotulo: 'Políticas carregadas', pedido: { alvo: 'OPA', metodo: 'GET', caminho: '/v1/policies' } },
+  {
+    rotulo: 'Políticas carregadas',
+    pedido: { alvo: 'OPA', metodo: 'GET', caminho: '/v1/policies' },
+  },
   { rotulo: 'Status do OPA', pedido: { alvo: 'OPA', metodo: 'GET', caminho: '/v1/status' } },
   {
     rotulo: 'Gravar dentro do bundle (recusado)',
@@ -73,12 +79,14 @@ export class ConsolePage {
     {
       endpoint: 'OPA · http://localhost:28181',
       cli: "docker run --rm openpolicyagent/opa:1.23.2 eval '1 + 1'",
-      descricao: 'Sem UI: a API REST é a interface, e o binário opa (eval, test, build, fmt) é o cliente local.',
+      descricao:
+        'Sem UI: a API REST é a interface, e o binário opa (eval, test, build, fmt) é o cliente local.',
     },
     {
       endpoint: 'OpenFGA · http://localhost:38082',
       cli: 'docker run --rm --network host openfga/cli:v0.9.0 store list --api-url http://localhost:38082',
-      descricao: '{store} no caminho vira o id do store lab. O playground do OpenFGA fica desligado.',
+      descricao:
+        '{store} no caminho vira o id do store lab. O playground do OpenFGA fica desligado.',
     },
   ];
 

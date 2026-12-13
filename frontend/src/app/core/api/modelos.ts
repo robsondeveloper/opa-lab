@@ -263,7 +263,7 @@ export interface DecisaoApi {
   input: Json;
   decisionId: string | null;
   explicacao: string[] | null;
-  proveniencia: { bundles?: Record<string, { revision: string }> } & Record<string, Json> | null;
+  proveniencia: ({ bundles?: Record<string, { revision: string }> } & Record<string, Json>) | null;
   metricas: Record<string, number> | null;
 }
 

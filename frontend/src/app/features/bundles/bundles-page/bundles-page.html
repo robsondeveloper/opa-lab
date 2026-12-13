@@ -1,8 +1,13 @@
-<app-pagina-cabecalho tipo="bundle" caminho="/v1/opa/bundles/lab.tar.gz" titulo="Bundles e distribuição">
+<app-pagina-cabecalho
+  tipo="bundle"
+  caminho="/v1/opa/bundles/lab.tar.gz"
+  titulo="Bundles e distribuição"
+>
   <p>
-    Um <strong>bundle</strong> é um <code>.tar.gz</code> com políticas, dados e um <code>.manifest</code> (revisão
-    e raízes). O backend faz o papel de servidor de bundles: monta e <strong>assina</strong> a revisão com
-    <code>opa build</code>, e o OPA a busca a cada 10–20 s, confere a assinatura, compila e só então ativa.
+    Um <strong>bundle</strong> é um <code>.tar.gz</code> com políticas, dados e um
+    <code>.manifest</code> (revisão e raízes). O backend faz o papel de servidor de bundles: monta e
+    <strong>assina</strong> a revisão com <code>opa build</code>, e o OPA a busca a cada 10–20 s,
+    confere a assinatura, compila e só então ativa.
   </p>
 </app-pagina-cabecalho>
 
@@ -12,21 +17,23 @@
       <strong>Experimente</strong>
       <ol>
         <li>
-          Edite <code>loja.rego</code> (por exemplo, troque o desconto VIP em <code>data.json</code>) e publique: a
-          revisão ativa muda em até 20 s, e o terminal mostra o OPA baixando.
+          Edite <code>loja.rego</code> (por exemplo, troque o desconto VIP em
+          <code>data.json</code>) e publique: a revisão ativa muda em até 20 s, e o terminal mostra
+          o OPA baixando.
         </li>
         <li>
-          Introduza um erro de sintaxe e tente <em>Publicar</em>: o <code>opa build</code> recusa antes. Use
-          <em>Publicar sem compilar</em>: o OPA baixa, recusa, reporta o erro e mantém a revisão anterior.
+          Introduza um erro de sintaxe e tente <em>Publicar</em>: o <code>opa build</code> recusa
+          antes. Use <em>Publicar sem compilar</em>: o OPA baixa, recusa, reporta o erro e mantém a
+          revisão anterior.
         </li>
         <li>
-          Restaure os arquivos e use <em>Publicar adulterado</em> (alterado depois da assinatura): o OPA recusa
-          com <code>digest mismatch</code>.
+          Restaure os arquivos e use <em>Publicar adulterado</em> (alterado depois da assinatura): o
+          OPA recusa com <code>digest mismatch</code>.
         </li>
       </ol>
       <p class="observe">
-        <strong>Observe:</strong> o OPA nunca fica sem política. A revisão ruim é recusada e a boa continua
-        valendo; o status diz o porquê.
+        <strong>Observe:</strong> o OPA nunca fica sem política. A revisão ruim é recusada e a boa
+        continua valendo; o status diz o porquê.
       </p>
     </div>
 
@@ -56,7 +63,9 @@
         </dl>
         <p aria-live="polite">
           @if (aguardando()) {
-            <span class="badge badge--alerta">esperando o OPA buscar a revisão {{ e.revisaoPublicada }}…</span>
+            <span class="badge badge--alerta"
+              >esperando o OPA buscar a revisão {{ e.revisaoPublicada }}…</span
+            >
           } @else if (ativaIgualPublicada()) {
             <span class="badge badge--ok">o OPA está com a revisão publicada</span>
           } @else {
@@ -68,17 +77,22 @@
             <strong>O OPA recusou a última revisão que baixou:</strong>
             <ul>
               @for (erroBundle of e.status?.erros; track $index) {
-                <li><code>{{ erroBundle.codigo }}</code> {{ erroBundle.mensagem }}</li>
+                <li>
+                  <code>{{ erroBundle.codigo }}</code> {{ erroBundle.mensagem }}
+                </li>
               }
             </ul>
           </div>
         }
         @if (eventos.ultimoBundle(); as ev) {
-          <p class="painel__nota">Último download: {{ ev.resumo }} ({{ formatarData(ev.quando) }})</p>
+          <p class="painel__nota">
+            Último download: {{ ev.resumo }} ({{ formatarData(ev.quando) }})
+          </p>
         }
         @if (e.manifesto; as m) {
           <p class="painel__nota">
-            .manifest: revisão <code>{{ m.revision }}</code>, raízes <code>{{ m.roots.join(', ') }}</code>
+            .manifest: revisão <code>{{ m.revision }}</code>, raízes
+            <code>{{ m.roots.join(', ') }}</code>
           </p>
         }
       } @else {
@@ -93,21 +107,64 @@
           <span>Arquivo</span>
           <select [value]="selecionado()" (change)="selecionar(texto($event))">
             @for (a of estado()?.arquivos ?? []; track a.caminho) {
-              <option [value]="a.caminho">{{ a.caminho }}{{ a.modificado ? ' (modificado)' : '' }}</option>
+              <option [value]="a.caminho">
+                {{ a.caminho }}{{ a.modificado ? ' (modificado)' : '' }}
+              </option>
             }
           </select>
         </label>
       </div>
       <label class="campo">
         <span>Conteúdo de {{ selecionado() }}</span>
-        <textarea class="textarea-mono" rows="18" spellcheck="false" [value]="conteudo()" (input)="conteudo.set(texto($event))"></textarea>
+        <textarea
+          class="textarea-mono"
+          rows="18"
+          spellcheck="false"
+          [value]="conteudo()"
+          (input)="conteudo.set(texto($event))"
+        ></textarea>
       </label>
       <div class="acoes acoes--rodape">
-        <button type="button" class="botao" (click)="salvar()" [disabled]="ocupado() || !alterado()">Salvar</button>
-        <button type="button" class="botao botao--primario" (click)="publicar('NORMAL')" [disabled]="ocupado()">Publicar</button>
-        <button type="button" class="botao botao--perigo" (click)="publicar('SEM_COMPILAR')" [disabled]="ocupado()">Publicar sem compilar</button>
-        <button type="button" class="botao botao--perigo" (click)="publicar('ADULTERADO')" [disabled]="ocupado()">Publicar adulterado</button>
-        <button type="button" class="botao botao--fantasma" (click)="restaurar()" [disabled]="ocupado()">Restaurar os arquivos</button>
+        <button
+          type="button"
+          class="botao"
+          (click)="salvar()"
+          [disabled]="ocupado() || !alterado()"
+        >
+          Salvar
+        </button>
+        <button
+          type="button"
+          class="botao botao--primario"
+          (click)="publicar('NORMAL')"
+          [disabled]="ocupado()"
+        >
+          Publicar
+        </button>
+        <button
+          type="button"
+          class="botao botao--perigo"
+          (click)="publicar('SEM_COMPILAR')"
+          [disabled]="ocupado()"
+        >
+          Publicar sem compilar
+        </button>
+        <button
+          type="button"
+          class="botao botao--perigo"
+          (click)="publicar('ADULTERADO')"
+          [disabled]="ocupado()"
+        >
+          Publicar adulterado
+        </button>
+        <button
+          type="button"
+          class="botao botao--fantasma"
+          (click)="restaurar()"
+          [disabled]="ocupado()"
+        >
+          Restaurar os arquivos
+        </button>
       </div>
 
       <div class="mensagens" aria-live="polite">
@@ -144,7 +201,9 @@
                   <td>{{ rotuloModo[p.modo] }}</td>
                   <td>{{ formatarData(p.quando) }}</td>
                   <td>{{ p.tamanhoBytes }} B</td>
-                  <td><code>{{ p.arquivos.join(' ') }}</code></td>
+                  <td>
+                    <code>{{ p.arquivos.join(' ') }}</code>
+                  </td>
                 </tr>
               }
             </tbody>
@@ -159,14 +218,29 @@
       </div>
       <label class="campo">
         <span>Input para data.lab.bundle.loja.resumo</span>
-        <textarea class="textarea-mono" rows="7" spellcheck="false" [value]="input()" (input)="input.set(texto($event))"></textarea>
+        <textarea
+          class="textarea-mono"
+          rows="7"
+          spellcheck="false"
+          [value]="input()"
+          (input)="input.set(texto($event))"
+        ></textarea>
       </label>
       <div class="acoes acoes--rodape">
-        <button type="button" class="botao botao--primario" (click)="avaliar()" [disabled]="ocupado()">Avaliar com provenance</button>
+        <button
+          type="button"
+          class="botao botao--primario"
+          (click)="avaliar()"
+          [disabled]="ocupado()"
+        >
+          Avaliar com provenance
+        </button>
       </div>
       @if (avaliacao(); as a) {
         <div class="resultado" aria-live="polite">
-          <span class="resultado__rotulo">Decidido pela revisão <code>{{ a.revisao ?? '—' }}</code></span>
+          <span class="resultado__rotulo"
+            >Decidido pela revisão <code>{{ a.revisao ?? '—' }}</code></span
+          >
           <pre class="bloco-codigo" tabindex="0">{{ formatarJson(a.resultado) }}</pre>
         </div>
       }
@@ -179,35 +253,39 @@
     <h3>Puxar, não empurrar</h3>
     <p>
       O OPA <strong>busca</strong> o bundle (polling de 10 a 20 s, ou long polling). Com
-      <code>If-None-Match</code> igual ao <code>ETag</code>, o servidor responde <code>304</code> e nada é
-      baixado. Mil OPAs buscam do mesmo servidor (ou de um bucket S3/OCI) sem que ele saiba quem são.
+      <code>If-None-Match</code> igual ao <code>ETag</code>, o servidor responde <code>304</code> e
+      nada é baixado. Mil OPAs buscam do mesmo servidor (ou de um bucket S3/OCI) sem que ele saiba
+      quem são.
     </p>
 
     <h3>Ativação atômica</h3>
     <p>
-      A revisão nova só substitui a antiga se baixar, conferir a assinatura e compilar inteira. Qualquer falha
-      mantém a anterior e vai para o <code>/v1/status</code> (e para o plugin de status, que o backend recebe).
+      A revisão nova só substitui a antiga se baixar, conferir a assinatura e compilar inteira.
+      Qualquer falha mantém a anterior e vai para o <code>/v1/status</code> (e para o plugin de
+      status, que o backend recebe).
     </p>
 
     <h3>Assinatura</h3>
     <p>
-      <code>opa build --signing-key</code> grava em <code>.signatures.json</code> um JWT com o hash de cada arquivo.
-      O OPA confere com a chave pública da configuração (<code>keys.lab-bundle</code>). Mudar um byte depois da
-      assinatura dá <code>digest mismatch</code>.
+      <code>opa build --signing-key</code> grava em <code>.signatures.json</code> um JWT com o hash
+      de cada arquivo. O OPA confere com a chave pública da configuração
+      (<code>keys.lab-bundle</code>). Mudar um byte depois da assinatura dá
+      <code>digest mismatch</code>.
     </p>
 
     <h3>Raízes</h3>
     <p>
-      <code>roots</code> no <code>.manifest</code> diz que caminhos de <code>data</code> são do bundle. Ninguém mais
-      escreve ali, e dois bundles não podem disputar a mesma raiz.
+      <code>roots</code> no <code>.manifest</code> diz que caminhos de <code>data</code> são do
+      bundle. Ninguém mais escreve ali, e dois bundles não podem disputar a mesma raiz.
     </p>
 
     <app-tabela-endpoints [endpoints]="endpoints" />
 
     <div class="callout callout--cuidado">
       <strong>Cuidado</strong>
-      O par de chaves de assinatura do lab é fixo e versionado no repositório: só para estudo. Em produção a
-      chave privada fica no pipeline de CI (ou num KMS/OpenBao) e o servidor de bundles exige autenticação.
+      O par de chaves de assinatura do lab é fixo e versionado no repositório: só para estudo. Em
+      produção a chave privada fica no pipeline de CI (ou num KMS/OpenBao) e o servidor de bundles
+      exige autenticação.
     </div>
   </aside>
 </div>

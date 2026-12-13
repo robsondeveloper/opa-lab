@@ -46,7 +46,11 @@ export class InicioPage {
     const p = this.preparacao();
     if (!p) return null;
     const contar = (s: SituacaoPasso) => p.dados.passos.filter((x) => x.situacao === s).length;
-    return { criados: contar('CRIADO'), atualizados: contar('ATUALIZADO'), existiam: contar('JA_EXISTIA') };
+    return {
+      criados: contar('CRIADO'),
+      atualizados: contar('ATUALIZADO'),
+      existiam: contar('JA_EXISTIA'),
+    };
   });
 
   /** Políticas pela API (lab-*) separadas dos módulos que vieram no bundle (lab/...). */
@@ -62,7 +66,8 @@ export class InicioPage {
     {
       endpoint: 'GET /health?bundles',
       cli: "curl -s 'http://localhost:28181/health?bundles'",
-      descricao: '200 só depois que o bundle foi ativado (500 antes). É o que o badge e o healthcheck usam.',
+      descricao:
+        '200 só depois que o bundle foi ativado (500 antes). É o que o badge e o healthcheck usam.',
     },
     {
       endpoint: 'GET /v1/policies',
@@ -88,7 +93,9 @@ export class InicioPage {
 
   constructor() {
     this.carregar();
-    this.api.credenciais().subscribe({ next: (r) => this.credenciais.set(r.dados), error: () => undefined });
+    this.api
+      .credenciais()
+      .subscribe({ next: (r) => this.credenciais.set(r.dados), error: () => undefined });
   }
 
   protected carregar(): void {
@@ -119,7 +126,10 @@ export class InicioPage {
     await this.executar('Recriar do zero', () => firstValueFrom(this.api.recriar()));
   }
 
-  private async executar(titulo: string, acao: () => Promise<{ dados: Preparacao }>): Promise<void> {
+  private async executar(
+    titulo: string,
+    acao: () => Promise<{ dados: Preparacao }>,
+  ): Promise<void> {
     this.ocupado.set(true);
     this.erro.set(null);
     this.preparacao.set(null);

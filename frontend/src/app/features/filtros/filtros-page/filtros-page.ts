@@ -43,13 +43,15 @@ export class FiltrosPage {
   protected readonly endpoints: EndpointDoc[] = [
     {
       endpoint: 'POST /v1/compile',
-      cli: "curl -s -X POST http://localhost:28181/v1/compile -d '{\"query\":\"data.lab.filtros.allow == true\",\"input\":{\"usuario\":{\"nome\":\"bruno\",\"papeis\":[\"vendedor\"]}},\"unknowns\":[\"input.pedido\"]}'",
-      descricao: 'Partial evaluation: devolve as consultas residuais (o que sobra a decidir sobre input.pedido).',
+      cli: 'curl -s -X POST http://localhost:28181/v1/compile -d \'{"query":"data.lab.filtros.allow == true","input":{"usuario":{"nome":"bruno","papeis":["vendedor"]}},"unknowns":["input.pedido"]}\'',
+      descricao:
+        'Partial evaluation: devolve as consultas residuais (o que sobra a decidir sobre input.pedido).',
     },
     {
       endpoint: 'POST /v1/compile/lab/filtros/allow',
-      cli: "curl -s -X POST http://localhost:28181/v1/compile/lab/filtros/allow -H 'Accept: application/vnd.opa.sql.postgresql+json' -d '{\"input\":{\"usuario\":{\"nome\":\"bruno\",\"papeis\":[\"vendedor\"]}}}'",
-      descricao: 'O mesmo, já traduzido pelo OPA para SQL do PostgreSQL (alvos nativos do OPA 1.x).',
+      cli: 'curl -s -X POST http://localhost:28181/v1/compile/lab/filtros/allow -H \'Accept: application/vnd.opa.sql.postgresql+json\' -d \'{"input":{"usuario":{"nome":"bruno","papeis":["vendedor"]}}}\'',
+      descricao:
+        'O mesmo, já traduzido pelo OPA para SQL do PostgreSQL (alvos nativos do OPA 1.x).',
     },
   ];
 
@@ -73,7 +75,10 @@ export class FiltrosPage {
     this.api.compilar({ usuario: this.usuario(), politica: editada ? texto : null }).subscribe({
       next: (r) => {
         this.gravada.set(texto);
-        if (atual) this.anteriores.update((a) => [{ usuario: atual.usuario, filtro: atual }, ...a].slice(0, 3));
+        if (atual)
+          this.anteriores.update((a) =>
+            [{ usuario: atual.usuario, filtro: atual }, ...a].slice(0, 3),
+          );
         this.filtro.set(r.dados);
         this.ocupado.set(false);
       },
@@ -85,7 +90,8 @@ export class FiltrosPage {
   }
 
   protected adicionarRegra(): void {
-    if (!this.politica().includes('"suporte"')) this.politica.update((p) => p.trimEnd() + '\n' + REGRA_SUPORTE);
+    if (!this.politica().includes('"suporte"'))
+      this.politica.update((p) => p.trimEnd() + '\n' + REGRA_SUPORTE);
   }
 
   protected restaurar(): void {

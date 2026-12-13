@@ -10,7 +10,9 @@ import { JwtApi } from '../jwt-api';
 const PAPEIS: Record<string, string> = { ana: 'gerente', bruno: 'vendedor', carla: 'cliente' };
 
 /** Separa um JWT nas três partes, para colorir cabeçalho, payload e assinatura. */
-export function partesJwt(token: string): { cabecalho: string; payload: string; assinatura: string } | null {
+export function partesJwt(
+  token: string,
+): { cabecalho: string; payload: string; assinatura: string } | null {
   const partes = token.trim().split('.');
   if (partes.length !== 3) return null;
   return { cabecalho: partes[0], payload: partes[1], assinatura: partes[2] };
@@ -68,7 +70,7 @@ export class JwtPage {
   protected readonly endpoints: EndpointDoc[] = [
     {
       endpoint: 'POST /v1/emissor/tokens (backend)',
-      cli: "curl -s -X POST http://localhost:28380/v1/emissor/tokens -H 'Content-Type: application/json' -d '{\"usuario\":\"bruno\",\"papeis\":[\"vendedor\"]}'",
+      cli: 'curl -s -X POST http://localhost:28380/v1/emissor/tokens -H \'Content-Type: application/json\' -d \'{"usuario":"bruno","papeis":["vendedor"]}\'',
       descricao: 'Mini-emissor do lab: assina com RS256 e claims no layout do Keycloak.',
     },
     {
@@ -78,7 +80,7 @@ export class JwtPage {
     },
     {
       endpoint: 'POST /v1/data/lab/jwt/decisao',
-      cli: "curl -s -X POST http://localhost:28181/v1/data/lab/jwt/decisao -d '{\"input\":{\"authorization\":\"Bearer eyJ…\"}}'",
+      cli: 'curl -s -X POST http://localhost:28181/v1/data/lab/jwt/decisao -d \'{"input":{"authorization":"Bearer eyJ…"}}\'',
       descricao: 'O OPA confere assinatura, exp, iss e aud e decide pelos papéis do token.',
     },
   ];
@@ -88,7 +90,10 @@ export class JwtPage {
   }
 
   private carregarChaves(): void {
-    this.api.chaves().subscribe({ next: (r) => this.chaves.set(r.dados), error: (e) => this.erro.set(mensagemDeErro(e)) });
+    this.api.chaves().subscribe({
+      next: (r) => this.chaves.set(r.dados),
+      error: (e) => this.erro.set(mensagemDeErro(e)),
+    });
   }
 
   protected emitir(): void {
@@ -96,7 +101,12 @@ export class JwtPage {
     this.ocupado.set(true);
     this.erro.set(null);
     this.api
-      .emitir({ usuario, papeis: [PAPEIS[usuario] ?? 'cliente'], aud: this.aud().trim() || null, ttlSegundos: this.ttl() })
+      .emitir({
+        usuario,
+        papeis: [PAPEIS[usuario] ?? 'cliente'],
+        aud: this.aud().trim() || null,
+        ttlSegundos: this.ttl(),
+      })
       .subscribe({
         next: (r) => {
           this.emitido.set(r.dados);
@@ -114,17 +124,23 @@ export class JwtPage {
   protected avaliar(): void {
     this.ocupado.set(true);
     this.erro.set(null);
-    this.api.avaliar({ token: this.token().trim(), metodo: this.metodo(), caminho: this.caminho().trim() }).subscribe({
-      next: (r) => {
-        this.decisao.set(r.dados);
-        this.ocupado.set(false);
-      },
-      error: (e) => {
-        this.decisao.set(null);
-        this.erro.set(mensagemDeErro(e));
-        this.ocupado.set(false);
-      },
-    });
+    this.api
+      .avaliar({
+        token: this.token().trim(),
+        metodo: this.metodo(),
+        caminho: this.caminho().trim(),
+      })
+      .subscribe({
+        next: (r) => {
+          this.decisao.set(r.dados);
+          this.ocupado.set(false);
+        },
+        error: (e) => {
+          this.decisao.set(null);
+          this.erro.set(mensagemDeErro(e));
+          this.ocupado.set(false);
+        },
+      });
   }
 
   /** Troca um caractere da assinatura: o token continua bem formado, mas a assinatura não confere. */

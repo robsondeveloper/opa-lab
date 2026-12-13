@@ -1,8 +1,8 @@
 <app-pagina-cabecalho tipo="rego" caminho="data.lab.rego" titulo="Primeiros passos em Rego">
   <p>
     Uma política Rego é um conjunto de <strong>regras</strong> que produzem valores a partir do
-    <code>input</code> e de <code>data</code>. Edite a política e o input e avalie: o backend grava o
-    módulo pela API REST, pergunta ao OPA e roda o mesmo com o binário <code>opa eval</code>, para
+    <code>input</code> e de <code>data</code>. Edite a política e o input e avalie: o backend grava
+    o módulo pela API REST, pergunta ao OPA e roda o mesmo com o binário <code>opa eval</code>, para
     mostrar que os dois caminhos dão o mesmo resultado.
   </p>
 </app-pagina-cabecalho>
@@ -15,26 +15,30 @@
         <li>Avalie a política de exemplo (bruno, vendedor, lendo um pedido).</li>
         <li>
           Apague a linha <code>default allow := false</code>, troque o papel do input para
-          <code>"cliente"</code> e avalie: o resultado vira <strong>indefinido</strong> (a resposta não
-          tem <code>result</code>), que não é o mesmo que <code>false</code>.
+          <code>"cliente"</code> e avalie: o resultado vira <strong>indefinido</strong> (a resposta
+          não tem <code>result</code>), que não é o mesmo que <code>false</code>.
         </li>
         <li>
           Avalie a regra <code>estoque_ok</code> (usa <code>every</code>) e depois
           <code>sem_estoque</code> (usa <code>some</code> e devolve um conjunto).
         </li>
-        <li>Introduza um erro de sintaxe (apague uma chave) e veja a mensagem com linha e coluna.</li>
+        <li>
+          Introduza um erro de sintaxe (apague uma chave) e veja a mensagem com linha e coluna.
+        </li>
       </ol>
       <p class="observe">
-        <strong>Observe:</strong> o OPA 1.x exige a sintaxe <strong>Rego v1</strong>
-        (<code>if</code>, <code>contains</code>, <code>in</code>). Tutoriais antigos usam a v0, sem
-        <code>if</code>, e não compilam aqui.
+        <strong>Observe:</strong> o OPA 1.x exige a sintaxe
+        <strong>Rego v1</strong> (<code>if</code>, <code>contains</code>, <code>in</code>).
+        Tutoriais antigos usam a v0, sem <code>if</code>, e não compilam aqui.
       </p>
     </div>
 
     <section class="painel" aria-labelledby="titulo-editor">
       <div class="painel__topo">
         <h2 class="painel__titulo" id="titulo-editor">Política e input</h2>
-        <button type="button" class="botao botao--mini" (click)="restaurar()">Restaurar a política</button>
+        <button type="button" class="botao botao--mini" (click)="restaurar()">
+          Restaurar a política
+        </button>
       </div>
       <div class="grade-editores">
         <label class="campo">
@@ -61,7 +65,12 @@
           <span>Regra (data.lab.rego.…)</span>
           <input type="text" class="mono" [value]="regra()" (input)="regra.set(texto($event))" />
         </label>
-        <button type="button" class="botao botao--primario" (click)="avaliar()" [disabled]="ocupado()">
+        <button
+          type="button"
+          class="botao botao--primario"
+          (click)="avaliar()"
+          [disabled]="ocupado()"
+        >
           {{ ocupado() ? 'Avaliando…' : 'Avaliar' }}
         </button>
       </div>
@@ -76,9 +85,13 @@
         <div class="resultado" aria-live="polite">
           <span class="resultado__rotulo">Resultado de data.lab.rego.{{ regra() }}</span>
           <div class="acoes">
-            <span class="veredito" [attr.data-estado]="a.estado">API REST: {{ rotuloEstado[a.estado] }}</span>
+            <span class="veredito" [attr.data-estado]="a.estado"
+              >API REST: {{ rotuloEstado[a.estado] }}</span
+            >
             @if (a.cli.disponivel && a.cli.estado) {
-              <span class="veredito" [attr.data-estado]="a.cli.estado">opa eval: {{ rotuloEstado[a.cli.estado] }}</span>
+              <span class="veredito" [attr.data-estado]="a.cli.estado"
+                >opa eval: {{ rotuloEstado[a.cli.estado] }}</span
+              >
             }
             <span class="badge" [class.badge--ok]="a.iguais" [class.badge--perigo]="!a.iguais">
               {{ a.iguais ? 'os dois caminhos concordam' : 'os caminhos divergem' }}
@@ -88,14 +101,15 @@
             <pre class="bloco-codigo" tabindex="0">{{ formatarJson(a.resultado) }}</pre>
           } @else {
             <p class="aviso-msg">
-              Nenhuma regra <code>{{ regra() }}</code> casou com este input e não há <code>default</code>:
-              a resposta do OPA veio sem <code>result</code>. Quem consome precisa tratar isso como "não sei",
-              não como <code>false</code>.
+              Nenhuma regra <code>{{ regra() }}</code> casou com este input e não há
+              <code>default</code>: a resposta do OPA veio sem <code>result</code>. Quem consome
+              precisa tratar isso como "não sei", não como <code>false</code>.
             </p>
           }
           @if (a.metricas; as m) {
             <p class="painel__nota">
-              avaliação: {{ ((m['timer_rego_query_eval_ns'] ?? 0) / 1000).toFixed(0) }} µs · compilação da consulta:
+              avaliação: {{ ((m['timer_rego_query_eval_ns'] ?? 0) / 1000).toFixed(0) }} µs ·
+              compilação da consulta:
               {{ ((m['timer_rego_query_compile_ns'] ?? 0) / 1000).toFixed(0) }} µs
             </p>
           }
@@ -114,23 +128,28 @@
 
     <h3>Regras, não comandos</h3>
     <p>
-      Rego é declarativo: cada regra diz <em>quando</em> um valor vale. <code>allow if {{ '{' }} … {{ '}' }}</code>
-      é verdadeira se <strong>todas</strong> as expressões do corpo forem verdadeiras. Várias regras com o mesmo
-      nome são um <strong>OU</strong>: basta uma casar.
+      Rego é declarativo: cada regra diz <em>quando</em> um valor vale.
+      <code>allow if {{ '{' }} … {{ '}' }}</code> é verdadeira se <strong>todas</strong> as
+      expressões do corpo forem verdadeiras. Várias regras com o mesmo nome são um
+      <strong>OU</strong>: basta uma casar.
     </p>
 
     <h3>Três respostas possíveis</h3>
     <ul>
       <li><strong>true</strong>: alguma regra casou.</li>
       <li><strong>false</strong>: nenhuma casou e existe <code>default allow := false</code>.</li>
-      <li><strong>indefinido</strong>: nenhuma casou e não há default. A API devolve <code>{{ '{' }}{{ '}' }}</code>.</li>
+      <li>
+        <strong>indefinido</strong>: nenhuma casou e não há default. A API devolve
+        <code>{{ '{' }}{{ '}' }}</code
+        >.
+      </li>
     </ul>
 
     <h3>some e every</h3>
     <p>
-      <code>some item in input.pedido.itens</code> procura <em>algum</em> elemento que satisfaça o corpo (e gera um
-      valor por elemento, num conjunto com <code>contains</code>). <code>every item in … {{ '{' }} … {{ '}' }}</code>
-      exige que <em>todos</em> satisfaçam.
+      <code>some item in input.pedido.itens</code> procura <em>algum</em> elemento que satisfaça o
+      corpo (e gera um valor por elemento, num conjunto com <code>contains</code>).
+      <code>every item in … {{ '{' }} … {{ '}' }}</code> exige que <em>todos</em> satisfaçam.
     </p>
 
     <h3>Documentos</h3>
@@ -144,8 +163,9 @@
 
     <div class="callout callout--cuidado">
       <strong>Cuidado</strong>
-      Esta tela troca a política <code>lab-rego</code> no OPA a cada avaliação, pela API REST sem autenticação. Em
-      produção as políticas chegam por bundle assinado (módulo 7) e a API de escrita fica fechada.
+      Esta tela troca a política <code>lab-rego</code> no OPA a cada avaliação, pela API REST sem
+      autenticação. Em produção as políticas chegam por bundle assinado (módulo 7) e a API de
+      escrita fica fechada.
     </div>
   </aside>
 </div>

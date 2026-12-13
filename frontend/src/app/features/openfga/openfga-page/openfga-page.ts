@@ -6,7 +6,11 @@ import { PaginaCabecalho } from '../../../shared/ui/pagina-cabecalho/pagina-cabe
 import { EndpointDoc, TabelaEndpoints } from '../../../shared/ui/tabela-endpoints/tabela-endpoints';
 import { OpenFgaApi } from '../openfga-api';
 
-export const TUPLA_ROTEIRO: Tupla = { user: 'user:carla', relation: 'viewer', object: 'folder:financeiro' };
+export const TUPLA_ROTEIRO: Tupla = {
+  user: 'user:carla',
+  relation: 'viewer',
+  object: 'folder:financeiro',
+};
 
 export function mesmaTupla(a: Tupla, b: Tupla): boolean {
   return a.user === b.user && a.relation === b.relation && a.object === b.object;
@@ -38,7 +42,9 @@ export class OpenFgaPage {
   protected readonly erro = signal<string | null>(null);
 
   protected readonly relacoes = ['owner', 'editor', 'viewer', 'parent'];
-  protected readonly temTuplaRoteiro = computed(() => (this.estado()?.tuplas ?? []).some((t) => mesmaTupla(t, TUPLA_ROTEIRO)));
+  protected readonly temTuplaRoteiro = computed(() =>
+    (this.estado()?.tuplas ?? []).some((t) => mesmaTupla(t, TUPLA_ROTEIRO)),
+  );
 
   protected readonly endpoints: EndpointDoc[] = [
     {
@@ -73,7 +79,10 @@ export class OpenFgaPage {
   }
 
   protected carregar(): void {
-    this.api.estado().subscribe({ next: (r) => this.estado.set(r.dados), error: (e) => this.erro.set(mensagemDeErro(e)) });
+    this.api.estado().subscribe({
+      next: (r) => this.estado.set(r.dados),
+      error: (e) => this.erro.set(mensagemDeErro(e)),
+    });
   }
 
   private tupla(): Tupla {
@@ -81,11 +90,15 @@ export class OpenFgaPage {
   }
 
   protected escrever(tupla = this.tupla()): Promise<void> {
-    return this.executar(async () => this.estado.set((await firstValueFrom(this.api.escrever(tupla))).dados));
+    return this.executar(async () =>
+      this.estado.set((await firstValueFrom(this.api.escrever(tupla))).dados),
+    );
   }
 
   protected remover(tupla: Tupla): Promise<void> {
-    return this.executar(async () => this.estado.set((await firstValueFrom(this.api.remover(tupla))).dados));
+    return this.executar(async () =>
+      this.estado.set((await firstValueFrom(this.api.remover(tupla))).dados),
+    );
   }
 
   protected darViewerACarla(): Promise<void> {
@@ -97,33 +110,50 @@ export class OpenFgaPage {
 
   protected check(): Promise<void> {
     const t = this.tupla();
-    return this.perguntar(`check ${t.user} ${t.relation} ${t.object}`, this.api.check(t), (d) => ({ ok: d.permitido, itens: [] }));
+    return this.perguntar(`check ${t.user} ${t.relation} ${t.object}`, this.api.check(t), (d) => ({
+      ok: d.permitido,
+      itens: [],
+    }));
   }
 
   protected listarObjetos(): Promise<void> {
     const pedido = { user: this.user().trim(), relation: this.relation(), type: this.tipo() };
-    return this.perguntar(`list-objects ${pedido.user} ${pedido.relation} ${pedido.type}`, this.api.listarObjetos(pedido), (d) => ({
-      ok: null,
-      itens: d.itens,
-    }));
+    return this.perguntar(
+      `list-objects ${pedido.user} ${pedido.relation} ${pedido.type}`,
+      this.api.listarObjetos(pedido),
+      (d) => ({
+        ok: null,
+        itens: d.itens,
+      }),
+    );
   }
 
   protected listarUsuarios(): Promise<void> {
     const pedido = { object: this.object().trim(), relation: this.relation(), userType: 'user' };
-    return this.perguntar(`list-users ${pedido.object} ${pedido.relation}`, this.api.listarUsuarios(pedido), (d) => ({
-      ok: null,
-      itens: d.itens,
-    }));
+    return this.perguntar(
+      `list-users ${pedido.object} ${pedido.relation}`,
+      this.api.listarUsuarios(pedido),
+      (d) => ({
+        ok: null,
+        itens: d.itens,
+      }),
+    );
   }
 
   protected expandir(): Promise<void> {
     return this.executar(async () => {
-      const r = await firstValueFrom(this.api.expandir({ relation: this.relation(), object: this.object().trim() }));
+      const r = await firstValueFrom(
+        this.api.expandir({ relation: this.relation(), object: this.object().trim() }),
+      );
       this.expansao.set(r.dados);
     });
   }
 
-  private perguntar<T>(pergunta: string, chamada: Observable<Resultado<T>>, ler: (d: T) => Omit<Resposta, 'pergunta'>): Promise<void> {
+  private perguntar<T>(
+    pergunta: string,
+    chamada: Observable<Resultado<T>>,
+    ler: (d: T) => Omit<Resposta, 'pergunta'>,
+  ): Promise<void> {
     return this.executar(async () => {
       const r = await firstValueFrom(chamada);
       this.resposta.set({ pergunta, ...ler(r.dados) });

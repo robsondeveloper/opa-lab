@@ -1,9 +1,9 @@
 <app-pagina-cabecalho tipo="dados" caminho="data.lab.dados" titulo="Dados externos">
   <p>
-    A política precisa de dados que mudam: o departamento de cada pessoa, os donos dos pedidos. Há três jeitos
-    de levá-los ao OPA: <strong>push</strong> pela API REST, <strong>dentro do bundle</strong> ou
-    <strong>http.send</strong> na hora da decisão. A mesma pergunta ("qual o departamento de bruno?") é feita
-    pelas quatro fontes ao mesmo tempo.
+    A política precisa de dados que mudam: o departamento de cada pessoa, os donos dos pedidos. Há
+    três jeitos de levá-los ao OPA: <strong>push</strong> pela API REST,
+    <strong>dentro do bundle</strong> ou <strong>http.send</strong> na hora da decisão. A mesma
+    pergunta ("qual o departamento de bruno?") é feita pelas quatro fontes ao mesmo tempo.
   </p>
 </app-pagina-cabecalho>
 
@@ -12,13 +12,22 @@
     <div class="callout">
       <strong>Experimente</strong>
       <ol>
-        <li>Mude o departamento de <code>bruno</code> pela API: push e http.send mudam na hora; o cache e o bundle, não.</li>
-        <li>Clique em <em>Mudar no bundle e publicar</em>: a fonte bundle só muda quando o OPA ativa a revisão nova (até 20 s).</li>
-        <li>Compare a latência da avaliação com <code>http.send</code> sem cache (~80 ms) e com as outras fontes (microssegundos).</li>
+        <li>
+          Mude o departamento de <code>bruno</code> pela API: push e http.send mudam na hora; o
+          cache e o bundle, não.
+        </li>
+        <li>
+          Clique em <em>Mudar no bundle e publicar</em>: a fonte bundle só muda quando o OPA ativa a
+          revisão nova (até 20 s).
+        </li>
+        <li>
+          Compare a latência da avaliação com <code>http.send</code> sem cache (~80 ms) e com as
+          outras fontes (microssegundos).
+        </li>
       </ol>
       <p class="observe">
-        <strong>Observe:</strong> cada forma tem um custo: frescor × latência × disponibilidade. A tabela do
-        Conceito compara as três.
+        <strong>Observe:</strong> cada forma tem um custo: frescor × latência × disponibilidade. A
+        tabela do Conceito compara as três.
       </p>
     </div>
 
@@ -36,11 +45,32 @@
         </label>
         <label class="campo">
           <span>Novo departamento</span>
-          <input type="text" class="mono" [value]="departamento()" (input)="departamento.set(texto($event))" />
+          <input
+            type="text"
+            class="mono"
+            [value]="departamento()"
+            (input)="departamento.set(texto($event))"
+          />
         </label>
-        <button type="button" class="botao botao--primario" (click)="alterar()" [disabled]="ocupado()">Mudar pela API (push)</button>
-        <button type="button" class="botao" (click)="mudarNoBundle()" [disabled]="ocupado()">Mudar no bundle e publicar</button>
-        <button type="button" class="botao botao--fantasma" (click)="compararAgora()" [disabled]="ocupado()">Comparar as fontes</button>
+        <button
+          type="button"
+          class="botao botao--primario"
+          (click)="alterar()"
+          [disabled]="ocupado()"
+        >
+          Mudar pela API (push)
+        </button>
+        <button type="button" class="botao" (click)="mudarNoBundle()" [disabled]="ocupado()">
+          Mudar no bundle e publicar
+        </button>
+        <button
+          type="button"
+          class="botao botao--fantasma"
+          (click)="compararAgora()"
+          [disabled]="ocupado()"
+        >
+          Comparar as fontes
+        </button>
       </div>
 
       <div class="mensagens" aria-live="polite">
@@ -54,7 +84,9 @@
 
       @if (comparacao(); as c) {
         <div class="resultado" aria-live="polite">
-          <span class="resultado__rotulo">Departamento de {{ c.usuario }}, pelas quatro fontes</span>
+          <span class="resultado__rotulo"
+            >Departamento de {{ c.usuario }}, pelas quatro fontes</span
+          >
           <div class="rolagem-x">
             <table class="tabela tabela--compacta">
               <thead>
@@ -70,8 +102,12 @@
                 @for (f of c.fontes; track f.fonte) {
                   <tr>
                     <th scope="row">{{ rotuloFonte[f.fonte] }}</th>
-                    <td><code>{{ f.regra }}</code></td>
-                    <td><strong class="mono">{{ f.valor ?? '—' }}</strong></td>
+                    <td>
+                      <code>{{ f.regra }}</code>
+                    </td>
+                    <td>
+                      <strong class="mono">{{ f.valor ?? '—' }}</strong>
+                    </td>
                     <td class="mono">{{ formatarDuracao(f.avaliacaoMs) }}</td>
                     <td>{{ f.descricao }}</td>
                   </tr>
@@ -90,13 +126,19 @@
       </div>
       @if (dados(); as d) {
         <p class="painel__nota">
-          <strong>Base</strong>: dados gravados (por push ou bundle). <strong>Virtual</strong>: valores calculados
-          pelas regras, consultados no mesmo caminho <code>data.*</code>. Bundle publicado:
-          <code>{{ d.revisaoBundle ?? '—' }}</code>.
+          <strong>Base</strong>: dados gravados (por push ou bundle). <strong>Virtual</strong>:
+          valores calculados pelas regras, consultados no mesmo caminho <code>data.*</code>. Bundle
+          publicado: <code>{{ d.revisaoBundle ?? '—' }}</code>.
         </p>
         <app-visor-json [valor]="d.base" rotulo="data.lab.dados (base, por push)" [aberto]="true" />
-        <app-visor-json [valor]="d.bundle" rotulo="data.lab.bundle (base, pelo bundle; inclui as regras da loja)" />
-        <app-visor-json [valor]="d.virtual" rotulo="data.lab.api (virtual: regras avaliadas sem input)" />
+        <app-visor-json
+          [valor]="d.bundle"
+          rotulo="data.lab.bundle (base, pelo bundle; inclui as regras da loja)"
+        />
+        <app-visor-json
+          [valor]="d.virtual"
+          rotulo="data.lab.api (virtual: regras avaliadas sem input)"
+        />
       } @else {
         <p class="vazio">Lendo os documentos…</p>
       }
@@ -148,9 +190,9 @@
 
     <h3>Raízes do bundle</h3>
     <p>
-      O manifesto do bundle declara <code>roots: ["lab/bundle", "system/log"]</code>: só o bundle escreve ali. Por
-      isso o push grava em <code>data.lab.dados</code>, fora das raízes. Tentar gravar em
-      <code>data.lab.bundle</code> pela API devolve erro (teste no Console).
+      O manifesto do bundle declara <code>roots: ["lab/bundle", "system/log"]</code>: só o bundle
+      escreve ali. Por isso o push grava em <code>data.lab.dados</code>, fora das raízes. Tentar
+      gravar em <code>data.lab.bundle</code> pela API devolve erro (teste no Console).
     </p>
 
     <app-tabela-endpoints [endpoints]="endpoints" />

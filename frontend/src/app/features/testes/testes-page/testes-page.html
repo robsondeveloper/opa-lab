@@ -1,9 +1,9 @@
 <app-pagina-cabecalho tipo="teste" caminho="opa test --coverage" titulo="Testes de política">
   <p>
     Política sem teste é configuração frágil. As regras da loja (que vão no bundle) têm uma suíte
-    <code>loja_test.rego</code>: cada regra <code>test_*</code> monta um input com <code>with</code> e confere o
-    resultado. O backend roda o binário <code>opa</code> sobre o espaço de trabalho do bundle (o mesmo que o
-    módulo 7 publica).
+    <code>loja_test.rego</code>: cada regra <code>test_*</code> monta um input com
+    <code>with</code> e confere o resultado. O backend roda o binário <code>opa</code> sobre o
+    espaço de trabalho do bundle (o mesmo que o módulo 7 publica).
   </p>
 </app-pagina-cabecalho>
 
@@ -12,13 +12,20 @@
     <div class="callout">
       <strong>Experimente</strong>
       <ol>
-        <li>Rode os testes e veja a cobertura por linha (as linhas em vermelho nenhum teste executou).</li>
-        <li>Clique em <em>Quebrar um teste</em> e rode de novo: o nome do teste que falhou aparece.</li>
-        <li>Clique em <em>Desformatar</em> e rode o <code>opa fmt</code>: o diff mostra o que ele corrigiria.</li>
+        <li>
+          Rode os testes e veja a cobertura por linha (as linhas em vermelho nenhum teste executou).
+        </li>
+        <li>
+          Clique em <em>Quebrar um teste</em> e rode de novo: o nome do teste que falhou aparece.
+        </li>
+        <li>
+          Clique em <em>Desformatar</em> e rode o <code>opa fmt</code>: o diff mostra o que ele
+          corrigiria.
+        </li>
       </ol>
       <p class="observe">
-        <strong>Observe:</strong> aqui a política ganha o mesmo ciclo de qualidade do código: teste, cobertura,
-        lint e formatação, prontos para um pipeline de CI antes de publicar o bundle.
+        <strong>Observe:</strong> aqui a política ganha o mesmo ciclo de qualidade do código: teste,
+        cobertura, lint e formatação, prontos para um pipeline de CI antes de publicar o bundle.
       </p>
     </div>
 
@@ -30,14 +37,46 @@
         }
       </div>
       <div class="acoes">
-        <button type="button" class="botao botao--primario" (click)="rodarTestes()" [disabled]="ocupado()">opa test --coverage</button>
-        <button type="button" class="botao" (click)="rodarCheck()" [disabled]="ocupado()">opa check --strict</button>
-        <button type="button" class="botao" (click)="rodarFmt()" [disabled]="ocupado()">opa fmt</button>
+        <button
+          type="button"
+          class="botao botao--primario"
+          (click)="rodarTestes()"
+          [disabled]="ocupado()"
+        >
+          opa test --coverage
+        </button>
+        <button type="button" class="botao" (click)="rodarCheck()" [disabled]="ocupado()">
+          opa check --strict
+        </button>
+        <button type="button" class="botao" (click)="rodarFmt()" [disabled]="ocupado()">
+          opa fmt
+        </button>
       </div>
       <div class="acoes acoes--rodape" role="group" aria-label="Mudanças do roteiro">
-        <button type="button" class="botao botao--mini botao--perigo" (click)="quebrarTeste()" [disabled]="ocupado()">Quebrar um teste</button>
-        <button type="button" class="botao botao--mini" (click)="desformatar()" [disabled]="ocupado()">Desformatar</button>
-        <button type="button" class="botao botao--mini botao--fantasma" (click)="restaurar()" [disabled]="ocupado()">Restaurar os arquivos</button>
+        <button
+          type="button"
+          class="botao botao--mini botao--perigo"
+          (click)="quebrarTeste()"
+          [disabled]="ocupado()"
+        >
+          Quebrar um teste
+        </button>
+        <button
+          type="button"
+          class="botao botao--mini"
+          (click)="desformatar()"
+          [disabled]="ocupado()"
+        >
+          Desformatar
+        </button>
+        <button
+          type="button"
+          class="botao botao--mini botao--fantasma"
+          (click)="restaurar()"
+          [disabled]="ocupado()"
+        >
+          Restaurar os arquivos
+        </button>
       </div>
 
       <div class="mensagens" aria-live="polite">
@@ -72,10 +111,17 @@
               <tbody>
                 @for (teste of t.testes; track teste.pacote + teste.nome) {
                   <tr>
-                    <td><code>{{ teste.nome }}</code></td>
+                    <td>
+                      <code>{{ teste.nome }}</code>
+                    </td>
                     <td class="fraco">{{ teste.pacote }}</td>
                     <td>
-                      <span class="badge" [class.badge--ok]="teste.ok" [class.badge--perigo]="!teste.ok">{{ teste.ok ? 'PASS' : 'FAIL' }}</span>
+                      <span
+                        class="badge"
+                        [class.badge--ok]="teste.ok"
+                        [class.badge--perigo]="!teste.ok"
+                        >{{ teste.ok ? 'PASS' : 'FAIL' }}</span
+                      >
                       @if (teste.falha) {
                         <span class="chave"> {{ teste.falha }}</span>
                       }
@@ -109,11 +155,24 @@
             <p class="ok-msg">Todos os arquivos já estão no formato canônico.</p>
           }
           @for (a of f.arquivos; track a.arquivo) {
-            <h3 class="subtitulo"><code>{{ a.arquivo }}</code></h3>
-            <div class="diff" tabindex="0" role="group" [attr.aria-label]="'Diff de formatação de ' + a.arquivo">
+            <h3 class="subtitulo">
+              <code>{{ a.arquivo }}</code>
+            </h3>
+            <div
+              class="diff"
+              tabindex="0"
+              role="group"
+              [attr.aria-label]="'Diff de formatação de ' + a.arquivo"
+            >
               @for (linha of a.diff; track $index) {
-                <div [class.diff__mais]="linha.tipo === '+'" [class.diff__menos]="linha.tipo === '-'">
-                  <span class="diff__num">{{ linha.numero ?? '' }}</span><span>{{ linha.tipo }}</span><span>{{ linha.texto }}</span>
+                <div
+                  [class.diff__mais]="linha.tipo === '+'"
+                  [class.diff__menos]="linha.tipo === '-'"
+                >
+                  <span class="diff__num">{{ linha.numero ?? '' }}</span><span>{{
+                    linha.tipo
+                  }}</span
+                  ><span>{{ linha.texto }}</span>
                 </div>
               }
             </div>
@@ -137,7 +196,12 @@
       @if (!testes()) {
         <p class="painel__nota">Rode os testes para marcar as linhas não cobertas.</p>
       }
-      <div class="codigo-linhas" tabindex="0" role="group" aria-label="Código do arquivo com as linhas não cobertas destacadas">
+      <div
+        class="codigo-linhas"
+        tabindex="0"
+        role="group"
+        aria-label="Código do arquivo com as linhas não cobertas destacadas"
+      >
         @for (linha of codigo(); track linha.numero) {
           <div [class.nao-coberta]="linha.naoCoberta">
             <span class="codigo-linhas__num">{{ linha.numero }}</span><span>{{ linha.texto }}</span>
@@ -153,21 +217,22 @@
     <h3>Testes são regras</h3>
     <p>
       Um teste é uma regra <code>test_*</code> que precisa dar <code>true</code>. Com
-      <code>with input as &#123;…&#125;</code> e <code>with data.x as …</code> o teste troca o input e os dados só
-      durante aquela avaliação: nada de mocks.
+      <code>with input as &#123;…&#125;</code> e <code>with data.x as …</code> o teste troca o input
+      e os dados só durante aquela avaliação: nada de mocks.
     </p>
 
     <h3>Cobertura</h3>
     <p>
-      <code>--coverage</code> marca cada linha que alguma avaliação executou. Uma regra com <code>else</code> não
-      coberta é um caminho de decisão que ninguém verificou (aqui, o desconto por cupom e o resumo).
+      <code>--coverage</code> marca cada linha que alguma avaliação executou. Uma regra com
+      <code>else</code> não coberta é um caminho de decisão que ninguém verificou (aqui, o desconto
+      por cupom e o resumo).
     </p>
 
     <h3>check e fmt</h3>
     <p>
-      <code>opa check --strict</code> compila sem avaliar e recusa construções suspeitas (variável atribuída e não
-      usada, por exemplo). <code>opa fmt</code> deixa todo arquivo num formato único: diffs de revisão mostram só o
-      que mudou de verdade.
+      <code>opa check --strict</code> compila sem avaliar e recusa construções suspeitas (variável
+      atribuída e não usada, por exemplo). <code>opa fmt</code> deixa todo arquivo num formato
+      único: diffs de revisão mostram só o que mudou de verdade.
     </p>
 
     <app-tabela-endpoints [endpoints]="endpoints" />

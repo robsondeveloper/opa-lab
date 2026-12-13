@@ -9,7 +9,10 @@ import { EndpointDoc, TabelaEndpoints } from '../../../shared/ui/tabela-endpoint
 import { DecisoesApi } from '../decisoes-api';
 
 /** Junta as decisões lidas do backend com as que chegaram pelo SSE, sem repetir, mais recentes primeiro. */
-export function juntarDecisoes(aoVivo: readonly DecisaoRecebida[], lidas: readonly DecisaoRecebida[]): DecisaoRecebida[] {
+export function juntarDecisoes(
+  aoVivo: readonly DecisaoRecebida[],
+  lidas: readonly DecisaoRecebida[],
+): DecisaoRecebida[] {
   const vistas = new Set<string>();
   const todas: DecisaoRecebida[] = [];
   for (const d of [...aoVivo, ...lidas]) {
@@ -54,19 +57,25 @@ export class DecisoesPage {
   protected readonly formatarJson = formatarJson;
   protected readonly resumoResultado = resumoResultado;
 
-  protected readonly decisoes = computed(() => juntarDecisoes(this.eventos.decisoes(), this.lidas()).slice(0, 100));
-  protected readonly detalhe = computed(() => this.decisoes().find((d) => d.decisionId === this.selecionada()) ?? null);
+  protected readonly decisoes = computed(() =>
+    juntarDecisoes(this.eventos.decisoes(), this.lidas()).slice(0, 100),
+  );
+  protected readonly detalhe = computed(
+    () => this.decisoes().find((d) => d.decisionId === this.selecionada()) ?? null,
+  );
 
   protected readonly endpoints: EndpointDoc[] = [
     {
       endpoint: 'POST /v1/opa/logs (backend)',
       cli: 'curl -sN http://localhost:28380/v1/opa/eventos',
-      descricao: 'Para onde o OPA envia os lotes (JSON com gzip, a cada 5–10 s). O SSE repassa ao navegador.',
+      descricao:
+        'Para onde o OPA envia os lotes (JSON com gzip, a cada 5–10 s). O SSE repassa ao navegador.',
     },
     {
       endpoint: 'system.log.mask',
-      cli: "curl -s -X PUT http://localhost:28181/v1/data/lab/dados/log -d '{\"mascarar\":true}'",
-      descricao: 'Regra no bundle que apaga /input/senha e /input/cartao antes do envio; liga por data.lab.dados.log.',
+      cli: 'curl -s -X PUT http://localhost:28181/v1/data/lab/dados/log -d \'{"mascarar":true}\'',
+      descricao:
+        'Regra no bundle que apaga /input/senha e /input/cartao antes do envio; liga por data.lab.dados.log.',
     },
     {
       endpoint: 'system.log.drop',
@@ -111,10 +120,24 @@ export class DecisoesPage {
   protected tresDecisoes(): Promise<void> {
     return this.executar(async () => {
       const base = { senha: 's3cr3ta-da-carla', cartao: '4111111111111111', hora: 10 };
-      await firstValueFrom(this.api.decidir({ ...base, usuario: 'carla', metodo: 'GET', caminho: '/pedidos/101' }));
-      await firstValueFrom(this.api.decidir({ ...base, usuario: 'carla', metodo: 'GET', caminho: '/pedidos/103' }));
-      await firstValueFrom(this.api.decidir({ ...base, usuario: 'bruno', metodo: 'DELETE', caminho: '/pedidos/101', hora: 20 }));
-      this.aviso.set('Três decisões feitas. O OPA envia o lote em 5 a 10 s: elas aparecem sozinhas na lista.');
+      await firstValueFrom(
+        this.api.decidir({ ...base, usuario: 'carla', metodo: 'GET', caminho: '/pedidos/101' }),
+      );
+      await firstValueFrom(
+        this.api.decidir({ ...base, usuario: 'carla', metodo: 'GET', caminho: '/pedidos/103' }),
+      );
+      await firstValueFrom(
+        this.api.decidir({
+          ...base,
+          usuario: 'bruno',
+          metodo: 'DELETE',
+          caminho: '/pedidos/101',
+          hora: 20,
+        }),
+      );
+      this.aviso.set(
+        'Três decisões feitas. O OPA envia o lote em 5 a 10 s: elas aparecem sozinhas na lista.',
+      );
     });
   }
 
@@ -122,7 +145,13 @@ export class DecisoesPage {
   protected negacaoComTrace(): Promise<void> {
     return this.executar(async () => {
       const r = await firstValueFrom(
-        this.api.decidir({ usuario: 'carla', metodo: 'GET', caminho: '/pedidos/103', hora: 10, explicar: true }),
+        this.api.decidir({
+          usuario: 'carla',
+          metodo: 'GET',
+          caminho: '/pedidos/103',
+          hora: 10,
+          explicar: true,
+        }),
       );
       this.trace.set(r.dados);
     });

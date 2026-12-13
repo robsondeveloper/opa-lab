@@ -16,7 +16,11 @@ export const ROTULO_FONTE: Record<FonteDado, string> = {
 };
 
 /** Troca o departamento de um usuário no data.json do bundle (mantendo o resto do arquivo). */
-export function trocarDepartamentoNoBundle(conteudo: string, usuario: string, departamento: string): string {
+export function trocarDepartamentoNoBundle(
+  conteudo: string,
+  usuario: string,
+  departamento: string,
+): string {
   const dados = JSON.parse(conteudo) as { departamentos?: Record<string, string> };
   dados.departamentos = { ...(dados.departamentos ?? {}), [usuario]: departamento };
   return JSON.stringify(dados, null, 2) + '\n';
@@ -44,18 +48,20 @@ export class DadosPage {
   protected readonly endpoints: EndpointDoc[] = [
     {
       endpoint: 'PUT /v1/data/lab/dados/departamentos',
-      cli: "curl -s -X PUT http://localhost:28181/v1/data/lab/dados/departamentos -d '{\"ana\":\"gerencia\",\"bruno\":\"logistica\"}'",
+      cli: 'curl -s -X PUT http://localhost:28181/v1/data/lab/dados/departamentos -d \'{"ana":"gerencia","bruno":"logistica"}\'',
       descricao: 'Push: grava o documento pela API. Vale na próxima decisão.',
     },
     {
       endpoint: 'GET /v1/data/lab',
       cli: 'curl -s http://localhost:28181/v1/data/lab?pretty=true',
-      descricao: 'Base documents (dados gravados) e virtual documents (regras avaliadas) no mesmo espaço.',
+      descricao:
+        'Base documents (dados gravados) e virtual documents (regras avaliadas) no mesmo espaço.',
     },
     {
       endpoint: 'http.send({"url": …, "force_cache": true})',
       cli: 'curl -s http://localhost:28380/v1/dados/externos/departamentos',
-      descricao: 'O serviço de RH que a política consulta em tempo de decisão (demora 80 ms de propósito).',
+      descricao:
+        'O serviço de RH que a política consulta em tempo de decisão (demora 80 ms de propósito).',
     },
   ];
 
@@ -64,7 +70,10 @@ export class DadosPage {
   }
 
   protected carregar(): void {
-    this.api.dados().subscribe({ next: (r) => this.dados.set(r.dados), error: (e) => this.erro.set(mensagemDeErro(e)) });
+    this.api.dados().subscribe({
+      next: (r) => this.dados.set(r.dados),
+      error: (e) => this.erro.set(mensagemDeErro(e)),
+    });
   }
 
   protected async alterar(): Promise<void> {
@@ -90,8 +99,13 @@ export class DadosPage {
     await this.executar(async () => {
       const estado = await firstValueFrom(this.api.bundle());
       const arquivo = estado.dados.arquivos.find((a) => a.caminho === 'lab/bundle/data.json');
-      if (!arquivo) throw new Error('lab/bundle/data.json não está no espaço de trabalho do bundle');
-      const novo = trocarDepartamentoNoBundle(arquivo.conteudo, this.usuario(), this.departamento().trim());
+      if (!arquivo)
+        throw new Error('lab/bundle/data.json não está no espaço de trabalho do bundle');
+      const novo = trocarDepartamentoNoBundle(
+        arquivo.conteudo,
+        this.usuario(),
+        this.departamento().trim(),
+      );
       await firstValueFrom(this.api.salvarArquivo(arquivo.caminho, novo));
       const pub = await firstValueFrom(this.api.publicar());
       this.aviso.set(

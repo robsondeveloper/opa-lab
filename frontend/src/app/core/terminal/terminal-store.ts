@@ -17,13 +17,7 @@ export interface EntradaTerminal {
 const LIMITE_ENTRADAS = 150;
 
 /** Ordem fixa dos alvos no resumo do dock. */
-export const ALVOS: readonly AlvoChamada[] = [
-  'OPA',
-  'OPENFGA',
-  'PROCESSO',
-  'EMISSOR',
-  'EVENTO',
-];
+export const ALVOS: readonly AlvoChamada[] = ['OPA', 'OPENFGA', 'PROCESSO', 'EMISSOR', 'EVENTO'];
 
 export interface TotalAlvo {
   alvo: AlvoChamada;
